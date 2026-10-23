@@ -1,27 +1,27 @@
 [
   {
     "id": "q1",
-    "question": "Agent Skills 표준(agentskills.io)의 발원지는?",
+    "question": "Agent Skills의 공통 목적은?",
     "options": [
-      "OpenAI",
-      "Anthropic",
-      "Google",
-      "Microsoft"
+      "특정 provider의 API 키를 저장합니다.",
+      "재사용할 지침·자료·스크립트를 skill로 묶습니다.",
+      "모든 도구의 권한 정책을 자동 통합합니다.",
+      "모든 컨텍스트를 항상 초기 프롬프트에 넣습니다."
     ],
     "answer": 1,
-    "explanation": "Agent Skills 표준(agentskills.io)은 Anthropic이 발원한 오픈 표준입니다. Codex, Claude Code 등 여러 AI 도구에서 호환되는 스킬 생태계를 목표로 합니다."
+    "explanation": "Skill은 반복 절차를 재사용하는 형식입니다. 공통 SKILL.md를 사용해도 host별 호출·권한·배포 동작은 별도로 확인합니다."
   },
   {
     "id": "q2",
-    "question": "Codex에서 사용자 레벨 Skills 디렉토리의 올바른 경로는?",
+    "question": "Codex의 새 사용자 로컬 skill 위치는?",
     "options": [
-      "$HOME/.codex/skills/",
-      "$HOME/.agents/skills/",
-      "$HOME/.openai/skills/",
-      "$HOME/.claude/skills/"
+      "~/.agents/skills/",
+      "~/.claude/skills/만 사용",
+      "~/.codex/config.toml/skills/",
+      "모든 plugin의 동일한 고정 저장 위치"
     ],
-    "answer": 1,
-    "explanation": "사용자(USER) 레벨 Skills 디렉토리는 $HOME/.agents/skills/입니다. .codex/skills/가 아님에 주의하세요. 이는 Agent Skills 표준의 특정 경로 규약입니다."
+    "answer": 0,
+    "explanation": "사용자 로컬 발견 경로는 ~/.agents/skills/입니다. 프로젝트와 plugin 배포 위치를 구분하며 이 경로가 표준 자체의 모든 host 경로 규약이라는 뜻은 아닙니다."
   },
   {
     "id": "q3",
@@ -49,15 +49,15 @@
   },
   {
     "id": "q5",
-    "question": "SKILL.md에서 금지된 파일은?",
+    "question": "Skill 안의 README.md에 대한 올바른 설명은?",
     "options": [
-      "scripts/ 디렉토리",
-      "assets/ 디렉토리",
-      "agents/openai.yaml",
-      "README.md, CHANGELOG.md 등 보조 문서"
+      "Agent Skills 표준이 README.md를 문법 오류로 거부합니다.",
+      "README.md가 SKILL.md를 항상 대체합니다.",
+      "README.md에 API 키를 넣어야 합니다.",
+      "보조 문서 최소화는 작성 권고이며 표준의 절대 금지는 아닙니다."
     ],
     "answer": 3,
-    "explanation": "skill-creator 명세에 따라 README.md, CHANGELOG.md 등 보조 문서는 Skill 디렉토리 내에 포함할 수 없습니다. scripts/, assets/, references/, agents/openai.yaml은 허용됩니다."
+    "explanation": "필수 파일은 SKILL.md입니다. 불필요한 문서를 줄이는 authoring 권고와 표준 형식의 금지 조항을 혼동하지 않습니다."
   },
   {
     "id": "q6",
@@ -85,15 +85,15 @@
   },
   {
     "id": "q8",
-    "question": "Codex Skills의 점진적 공개(progressive disclosure)에 대한 설명으로 올바른 것은?",
+    "question": "Codex 초기 skill 목록의 컨텍스트 예산은?",
     "options": [
-      "시작 시 모든 SKILL.md 내용을 로드합니다.",
-      "시작 시 name과 description만 로드하여 약 2% 컨텍스트 예산을 사용합니다.",
-      "스킬 호출 시에도 name만 로드하고 나머지는 로드하지 않습니다.",
-      "컨텍스트 예산이 50% 남았을 때만 스킬을 로드합니다."
+      "모든 skill이 정확히 2%씩 사용합니다.",
+      "선택한 SKILL.md 본문도 항상 읽지 않습니다.",
+      "기본으로 모델 컨텍스트의 최대 2%이며 본문 로드와 별도입니다.",
+      "assets는 어떤 도구로도 읽을 수 없습니다."
     ],
-    "answer": 1,
-    "explanation": "점진적 공개 방식으로 시작 시에는 name과 description만 로드하여 약 2% 컨텍스트 예산만 사용합니다. 스킬이 실제 호출될 때 전체 내용이 로드됩니다."
+    "answer": 2,
+    "explanation": "초기 목록에는 이름·설명·경로가 포함됩니다. 모델 컨텍스트 크기를 모르면 8,000자이며 설명 축약·일부 생략이 발생할 수 있습니다."
   },
   {
     "id": "q9",
@@ -105,19 +105,19 @@
       "agentskills.io/catalog"
     ],
     "answer": 1,
-    "explanation": "큐레이트 Skills 카탈로그는 github.com/openai/skills에 있습니다. figma-implement-design, linear, imagegen, cloudflare-deploy 등 다양한 스킬이 포함되어 있습니다."
+    "explanation": "공식 Build skills 문서는 openai/skills 카탈로그를 안내합니다. 실제 skill 이름·의존성·설치 경로는 현재 카탈로그와 installer 결과에서 확인합니다."
   },
   {
     "id": "q10",
-    "question": "config.toml에서 특정 스킬을 비활성화하는 올바른 설정은?",
+    "question": "skill 비활성화 경로 예제로 맞는 것은?",
     "options": [
-      "[skills.disabled] name = \"my-skill\"",
-      "[[skills.config]] path = \"my-skill\" enabled = false",
-      "skills.ignore = [\"my-skill\"]",
-      "disabled_skills = [\"my-skill\"]"
+      "[[skills.config]]에 실제 /absolute/path/to/skill/SKILL.md와 enabled = false",
+      "[[skills.config]] path = \"스킬 이름만\"",
+      "[skills.off] name = false",
+      "[env] SKILL_DISABLED = true"
     ],
-    "answer": 1,
-    "explanation": "config.toml에서 [[skills.config]] path = \"my-skill\" enabled = false 형태로 특정 스킬을 비활성화합니다. TOML의 배열 테이블(double bracket) 문법을 사용합니다."
+    "answer": 0,
+    "explanation": "공식 예제는 실제 SKILL.md 경로를 사용합니다. config 변경 뒤 Codex를 다시 시작하고 /skills 목록에서 확인합니다."
   },
   {
     "id": "q11",
@@ -133,14 +133,14 @@
   },
   {
     "id": "q12",
-    "question": "새 스킬을 생성하는 시스템 스킬 명령은?",
+    "question": "여러 skill과 connector를 배포할 때 적합한 단위는?",
     "options": [
-      "$skill-new",
-      "$create-skill",
-      "$skill-creator",
-      "$skill-init"
+      "전역 history.jsonl",
+      "로컬 AGENTS.override.md만 복사",
+      "plugin",
+      "암호를 포함한 SKILL.md"
     ],
     "answer": 2,
-    "explanation": "$skill-creator는 새 스킬을 생성하는 시스템 스킬입니다. $skill-installer linear처럼 기존 스킬을 설치하는 $skill-installer도 있습니다."
+    "explanation": "Skill은 절차의 작성 단위이며 plugin은 skills·connectors·MCP 등을 설치·배포하는 단위입니다. 단일 저장소 공유에는 .agents/skills/도 사용할 수 있습니다."
   }
 ]

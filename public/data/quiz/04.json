@@ -9,7 +9,7 @@
       "JSON → XML"
     ],
     "answer": 1,
-    "explanation": "Claude Code의 설정 파일은 JSON 형식(settings.json)이지만, Codex의 설정 파일은 TOML 형식(config.toml)입니다. TOML은 주석 지원, 타입 명시 등에서 JSON보다 편리합니다."
+    "explanation": "Claude Code 설정은 JSON이고 Codex 설정은 TOML입니다. TOML은 주석과 테이블을 지원하며 문자열·숫자·boolean의 올바른 표기법을 따릅니다."
   },
   {
     "id": "q2",
@@ -25,15 +25,15 @@
   },
   {
     "id": "q3",
-    "question": "AGENTS.md의 override 메커니즘에서 가장 높은 우선순위를 갖는 파일은?",
+    "question": "같은 디렉터리에 AGENTS.override.md와 AGENTS.md가 있으면?",
     "options": [
-      "프로젝트 루트의 AGENTS.md",
-      "CWD의 AGENTS.md",
-      "~/.codex/AGENTS.override.md",
-      "~/.codex/AGENTS.md"
+      "두 파일은 항상 합쳐집니다.",
+      "모든 프로젝트 지침이 영구 비활성화됩니다.",
+      "일반 파일이 override보다 우선합니다.",
+      "override가 그 디렉터리에서 일반 파일 대신 선택됩니다."
     ],
-    "answer": 2,
-    "explanation": "우선순위는 ~/.codex/AGENTS.override.md > ~/.codex/AGENTS.md > 프로젝트 루트~CWD 트리의 AGENTS.override.md / AGENTS.md 순입니다. ~/.codex/AGENTS.override.md가 가장 높은 우선순위를 가집니다."
+    "answer": 3,
+    "explanation": "각 디렉터리에서는 하나를 선택합니다. 글로벌부터 CWD 방향으로 합치는 전체 지침 순서와 파일 선택 우선순위를 구분합니다."
   },
   {
     "id": "q4",
@@ -49,43 +49,43 @@
   },
   {
     "id": "q5",
-    "question": "Codex에서 Hooks 기능을 활성화하기 위해 config.toml에 필요한 설정은?",
+    "question": "현재 hooks 활성화·신뢰에 대한 설명은?",
     "options": [
-      "hooks.enabled = true",
-      "features.hooks = true",
-      "features.codex_hooks = true",
-      "enable_hooks = true"
+      "codex_hooks를 쓰지 않으면 항상 모든 hooks가 무시됩니다.",
+      "hooks는 기본 활성화되지만 일반 hook 정의는 검토·신뢰가 필요합니다.",
+      "plugin 설치만으로 모든 hook이 자동 신뢰됩니다.",
+      "hook 스크립트가 바뀌어도 신뢰는 항상 유지됩니다."
     ],
-    "answer": 2,
-    "explanation": "Codex의 Hooks 기능은 features.codex_hooks = true 게이트를 설정해야 활성화됩니다. 이 설정 없이는 hooks 섹션을 작성해도 동작하지 않습니다."
+    "answer": 1,
+    "explanation": "features.hooks는 stable·기본 true입니다. 일반 hook은 정의 해시에 따라 신뢰하며 변경 후 다시 검토합니다."
   },
   {
     "id": "q6",
-    "question": "Codex에서 AGENTS.md의 폴백 파일명을 커스터마이즈하는 config.toml 키는?",
+    "question": "project_doc_fallback_filenames의 역할은?",
     "options": [
-      "agents_doc_fallback = [\"TEAM_GUIDE.md\"]",
-      "project_doc_fallback_filenames = [\"TEAM_GUIDE.md\", \".agents.md\"]",
-      "fallback_instruction_files = [\"TEAM_GUIDE.md\"]",
-      "agents_fallback_files = [\"TEAM_GUIDE.md\"]"
+      "기본으로 CLAUDE.md를 항상 함께 읽습니다.",
+      "기본값이 반드시 TEAM_GUIDE.md와 .agents.md입니다.",
+      "일반 지침과 override가 없을 때 시도할 대체 파일명을 지정합니다.",
+      "모든 하위 폴더의 파일을 무조건 읽습니다."
     ],
-    "answer": 1,
-    "explanation": "config.toml의 project_doc_fallback_filenames 키로 폴백 파일명을 설정합니다. 기본값은 [\"TEAM_GUIDE.md\", \".agents.md\"]입니다."
+    "answer": 2,
+    "explanation": "문서의 TEAM_GUIDE.md·.agents.md는 사용자 정의 예시입니다. 기본 고정 목록으로 외우지 않습니다."
   },
   {
     "id": "q7",
-    "question": "Claude Code의 권한 모드 중 Codex의 approval_policy = \"never\"와 가장 유사한 것은?",
+    "question": "Codex approval_policy = \"never\"의 의미는?",
     "options": [
-      "default",
-      "acceptEdits",
-      "plan",
-      "auto"
+      "모든 파일·네트워크 접근이 허용됩니다.",
+      "Claude auto와 정확히 같은 분류기를 사용합니다.",
+      "반드시 사람에게 매번 승인받습니다.",
+      "새 승인 요청을 표시하지 않으며 권한 밖 작업은 실패합니다."
     ],
     "answer": 3,
-    "explanation": "Claude Code의 auto 모드(모든 작업 자동 허용)가 Codex의 approval_policy = \"never\"(승인 없이 모두 실행)와 가장 유사합니다."
+    "explanation": "never는 sandbox를 우회하지 않습니다. 자동화에서는 필요한 최소 sandbox와 함께 설정합니다."
   },
   {
     "id": "q8",
-    "question": "Codex Hooks의 인라인 설정 위치로 올바른 것은?",
+    "question": "Codex hook 정의를 작성할 수 있는 위치는?",
     "options": [
       "~/.codex/hooks.json 파일에만 작성 가능합니다.",
       "~/.codex/hooks.json 또는 config.toml의 [hooks] 섹션에 작성 가능합니다.",
@@ -97,38 +97,38 @@
   },
   {
     "id": "q9",
-    "question": "Codex Rules와 AGENTS.md의 관계를 올바르게 설명한 것은?",
+    "question": "Codex Rules의 현재 형식과 역할은?",
     "options": [
-      "Codex Rules가 AGENTS.md를 완전히 대체합니다.",
-      "AGENTS.md가 Codex Rules를 완전히 대체합니다.",
-      "AGENTS.md는 자연어 지침, Codex Rules는 자동화 규칙으로 보완 관계입니다.",
-      "두 파일은 동일한 기능을 하므로 하나만 사용해야 합니다."
+      ".codex/rules.toml에서 파일 변경·레이블 트리거를 정의합니다.",
+      ".rules 파일의 prefix_rule로 sandbox 밖 명령 정책을 정의합니다.",
+      "AGENTS.md의 제목을 읽어 자동 배포합니다.",
+      "JSON의 approval: auto만 지원합니다."
     ],
-    "answer": 2,
-    "explanation": "AGENTS.md는 자연어로 작성하는 AI 지침이고, Codex Rules(developers.openai.com/codex/rules)는 특정 명령에 더 높은 권한을 부여하고 자동 실행하는 규칙입니다. 두 파일은 서로 보완 관계입니다."
+    "answer": 1,
+    "explanation": "Rules는 Starlark 문법이며 allow, prompt, forbidden 결정을 사용합니다. 일반 이벤트 자동화 엔진은 아닙니다."
   },
   {
     "id": "q10",
-    "question": "Codex config.toml에서 모델을 gpt-5.4로 설정하는 올바른 구문은?",
+    "question": "Codex 하위 프로세스에 NODE_ENV를 명시할 설정은?",
     "options": [
-      "model: \"gpt-5.4\"",
-      "model = 'gpt-5.4'",
-      "model = \"gpt-5.4\"",
-      "default_model = \"gpt-5.4\""
+      "[env] 아래 NODE_ENV = development",
+      "[profiles.NODE_ENV] 아래 env = true",
+      "[shell_environment_policy.set] 아래 NODE_ENV = \"development\"",
+      "shell_env.NODE_ENV = true"
     ],
     "answer": 2,
-    "explanation": "TOML 형식에서는 model = \"gpt-5.4\"로 작성합니다. TOML은 JSON과 달리 따옴표 없이도 문자열을 표현하거나 작은따옴표를 사용할 수 있지만, 이중 따옴표가 표준입니다."
+    "explanation": "현재 Codex는 shell_environment_policy.set으로 하위 프로세스 환경 값을 지정합니다. API 키는 이 예제와 분리해 인증 흐름으로 관리합니다."
   },
   {
     "id": "q11",
-    "question": "Claude Code의 Hooks에 없고 Codex Hooks에도 없는 이벤트 타입은?",
+    "question": "granular 정책에서 요청 종류를 false로 설정하면?",
     "options": [
-      "PreToolUse",
-      "PostToolUse",
-      "SessionStart",
-      "OnError"
+      "해당 요청을 자동 승인합니다.",
+      "모든 sandbox를 해제합니다.",
+      "정규식 명령 필터가 생성됩니다.",
+      "해당 승인 요청을 자동 거부합니다."
     ],
     "answer": 3,
-    "explanation": "OnError는 Claude Code와 Codex 모두에 존재하지 않는 이벤트입니다. Claude Code의 Hooks 이벤트는 PreToolUse, PostToolUse, PostToolUseFailure, Stop, SessionStart, SessionEnd, UserPromptSubmit, PermissionRequest입니다."
+    "explanation": "granular의 boolean은 요청을 사용자·리뷰어에게 표시할 수 있는지를 제어합니다. 명령별 allowlist 문법이 아닙니다."
   }
 ]

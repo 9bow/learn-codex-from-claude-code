@@ -11,12 +11,12 @@ prerequisites:
   - "04-01-settings-to-toml"
 estimated_minutes: 25
 references:
-  - title: "Codex Configuration Reference"
-    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
-    accessed: "2026-08-28"
-  - title: "Codex CLI"
-    url: "https://learn.chatgpt.com/docs/codex/cli"
-    accessed: "2026-08-28"
+  - title: "Advanced Configuration"
+    url: "https://learn.chatgpt.com/docs/config-file/config-advanced"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -47,7 +47,7 @@ Profile은 기본 사용자 설정 위에 덧씌우는 별도 설정 파일입�
 ```toml
 # $CODEX_HOME/deep-review.config.toml
 
-model = "gpt-5.6-sol"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "high"
 approval_policy = "on-request"
 sandbox_mode = "read-only"

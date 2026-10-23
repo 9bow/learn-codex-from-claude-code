@@ -25,15 +25,15 @@
   },
   {
     "id": "q3",
-    "question": "Claude Code와 Codex를 병용(병행 사용)할 때의 올바른 접근 방식은?",
+    "question": "두 도구를 같은 코드베이스에서 병용할 때 필요한 것은?",
     "options": [
-      "두 도구를 동일한 프로젝트에서 동시에 실행하면 충돌이 발생하므로 불가능합니다.",
-      "각 도구의 설정 파일이 분리되어 있으므로 프로젝트별로 선택하거나 용도에 따라 병용 가능합니다.",
-      "Claude Code를 제거해야만 Codex를 설치할 수 있습니다.",
-      "병용 시 반드시 가상 환경을 분리해야 합니다."
+      "설정 폴더가 다르면 같은 파일을 동시에 바꿔도 충돌이 없습니다.",
+      "파일 소유 범위를 나누거나 worktree를 분리하고 통합 결과를 검증합니다.",
+      "대화 fork만 하면 checkout이 항상 분리됩니다.",
+      "두 도구의 전체 설정 파일을 하나로 합칩니다."
     ],
     "answer": 1,
-    "explanation": "Claude Code(.claude/)와 Codex(.codex/)는 설정 파일이 완전히 분리되어 있으므로 충돌 없이 병용할 수 있습니다. 프로젝트 특성에 따라 도구를 선택하거나 함께 사용할 수 있습니다."
+    "explanation": "설정 분리와 파일 격리는 다릅니다. 별도 worktree도 merge 충돌과 통합 테스트를 없애지는 않습니다."
   },
   {
     "id": "q4",
@@ -49,15 +49,15 @@
   },
   {
     "id": "q5",
-    "question": "팀 환경에서 Codex Hooks를 프로젝트에 적용할 때 필요한 조건은?",
+    "question": "팀의 hooks 적용에서 현재 필요한 조건은?",
     "options": [
-      "모든 팀원의 ~/.codex/config.toml에 개별 설정이 필요합니다.",
-      "features.codex_hooks = true 게이트와 프로젝트가 trusted 상태여야 합니다.",
-      "Hooks는 개인 설정만 지원하며 팀 공유가 불가능합니다.",
-      "Codex Pro 플랜 이상에서만 Hooks를 사용할 수 있습니다."
+      "codex_hooks 게이트만 켜면 모든 plugin hook이 자동 신뢰됩니다.",
+      "hooks는 현재 PreToolUse 하나만 지원합니다.",
+      "hook 정의를 바꿔도 다시 검토할 필요가 없습니다.",
+      "프로젝트 신뢰와 hook 정의별 검토·신뢰를 확인합니다."
     ],
-    "answer": 1,
-    "explanation": "프로젝트 .codex/에 Hooks를 정의하려면 features.codex_hooks = true 게이트가 활성화되어 있고, 해당 프로젝트가 trusted 상태여야 합니다."
+    "answer": 3,
+    "explanation": "hooks는 기본 활성화입니다. 프로젝트 계층을 로드하는 신뢰와 실제 hook 정의의 신뢰를 구분합니다."
   },
   {
     "id": "q6",
@@ -73,27 +73,27 @@
   },
   {
     "id": "q7",
-    "question": "Codex를 CI/CD에 통합할 때 권장되는 명령 패턴은?",
+    "question": "GitHub Action으로 읽기 전용 리뷰를 만들 때 필요한 것은?",
     "options": [
-      "codex \"task\" (대화형 모드)",
-      "codex exec --ask-for-approval never \"task\" (비대화형, 자동 승인)",
-      "codex run --ci \"task\"",
-      "codex --batch --no-confirm \"task\""
+      "contents: read만 있으면 모든 로컬 파일 수정도 차단됩니다.",
+      "sandbox: read-only와 최소 GitHub 권한·키 보호를 함께 설정합니다.",
+      "workspace-write가 항상 읽기 전용입니다.",
+      "API 키를 모든 checkout·빌드 단계의 전역 환경으로 전달합니다."
     ],
     "answer": 1,
-    "explanation": "CI/CD 통합 시 codex exec --ask-for-approval never \"task\"로 비대화형 자동 실행을 사용합니다. --json 플래그를 추가하면 JSONL 형식으로 결과를 파싱할 수 있습니다."
+    "explanation": "GitHub 토큰 권한과 Codex sandbox는 별개입니다. 공식 Action의 proxy·safety strategy와 fork PR의 secret 조건을 함께 확인합니다."
   },
   {
     "id": "q8",
-    "question": "gpt-5.5를 팀 환경에서 사용하려 할 때의 제약은?",
+    "question": "현재 팀 모델 기본값을 갱신할 때 맞는 설명은?",
     "options": [
-      "팀 계정에서는 gpt-5.5 사용이 불가능합니다.",
-      "각 팀원이 개인 ChatGPT 계정으로 인증해야 하며 API 키 방식은 불가합니다.",
-      "gpt-5.5는 최대 3명의 팀원만 동시에 사용할 수 있습니다.",
-      "Enterprise 플랜에서만 gpt-5.5를 사용할 수 있습니다."
+      "GPT-5.5는 ChatGPT 로그인에서만 현재 사용 가능합니다.",
+      "퇴역 공지는 모든 API 사용을 항상 함께 종료합니다.",
+      "모든 팀원의 실제 가용성과 ChatGPT·API 키 퇴역 범위를 구분합니다.",
+      "모든 유료 플랜의 model picker는 동일합니다."
     ],
-    "answer": 1,
-    "explanation": "gpt-5.5는 ChatGPT 계정 인증만 지원하므로, 팀 환경에서는 각 팀원이 개인 ChatGPT 계정으로 인증해야 합니다. 공유 API 키로는 gpt-5.5를 사용할 수 없습니다."
+    "answer": 2,
+    "explanation": "GPT-5.5는 ChatGPT 로그인 Codex에서 퇴역했고 API 키 세션은 영향을 받지 않습니다. 새 모델 rollout과 관리자 활성화도 별도로 확인합니다."
   },
   {
     "id": "q9",
@@ -109,26 +109,26 @@
   },
   {
     "id": "q10",
-    "question": "Codex Desktop App의 워크트리 기능이 특히 유용한 시나리오는?",
+    "question": "worktree를 사용해도 필요한 단계는?",
     "options": [
-      "단일 에이전트가 순차적으로 작업할 때",
-      "여러 에이전트가 동일 코드베이스에서 병렬로 다른 기능을 작업할 때",
-      "코드를 읽기만 하고 수정하지 않을 때",
-      "원격 서버에서만 작업할 때"
+      "변경 통합의 충돌 해결과 전체 검증입니다.",
+      "아무 merge 검토도 필요 없습니다.",
+      "모든 대화의 변경이 자동 승인됩니다.",
+      "부모 권한이 모두 해제됩니다."
     ],
-    "answer": 1,
-    "explanation": "워크트리는 여러 에이전트가 동일 코드베이스에서 병렬로 작업할 때 특히 유용합니다. 각 에이전트가 격리된 코드 복사본에서 독립적으로 작업하므로 충돌이 없습니다."
+    "answer": 0,
+    "explanation": "worktree는 checkout을 분리합니다. Git 메타데이터와 merge·테스트 책임은 남습니다."
   },
   {
     "id": "q11",
-    "question": "Codex Skills에서 references/ 디렉토리의 역할은?",
+    "question": "references와 assets 사용에 대한 맞는 설명은?",
     "options": [
-      "스킬 시작 시 항상 컨텍스트에 로드됩니다.",
-      "on-demand으로 로드되는 참조 자료를 저장합니다.",
-      "assets/와 동일하게 컨텍스트에 미적재됩니다.",
-      "스킬의 의존성 목록을 정의합니다."
+      "assets는 어떤 경우에도 모델이나 도구가 읽을 수 없습니다.",
+      "필요할 때 참고 자료·자산을 읽거나 도구로 사용합니다.",
+      "references는 항상 전체가 초기 프롬프트에 들어갑니다.",
+      "scripts가 있으면 권한 검사가 필요 없습니다."
     ],
     "answer": 1,
-    "explanation": "references/ 디렉토리는 on-demand으로 로드되는 참조 자료를 저장합니다. assets/ 디렉토리는 컨텍스트에 미적재되는 반면, references/는 필요 시 불러올 수 있습니다."
+    "explanation": "점진적 공개는 초기 목록과 실제 skill 본문·자료 로드를 나눕니다. 자료를 읽는 범위와 도구 권한은 실제 작업에 맞춰 정합니다."
   }
 ]

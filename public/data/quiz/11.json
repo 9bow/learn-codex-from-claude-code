@@ -1,27 +1,27 @@
 [
   {
     "id": "q1",
-    "question": "Codex 실행 시 'gpt-5.5 requires ChatGPT authentication' 오류의 해결 방법은?",
+    "question": "ChatGPT 로그인에서 GPT-5.5 선택이 실패할 때 먼저 할 일은?",
     "options": [
-      "OPENAI_API_KEY를 재발급받아 환경 변수로 설정합니다.",
-      "ChatGPT 계정으로 codex auth login을 실행하거나 gpt-5.4로 모델을 변경합니다.",
-      "Codex를 재설치합니다.",
-      "Pro 플랜으로 업그레이드합니다."
+      "퇴역 공지·인증 경로·현재 /model을 확인하고 저장된 선택값을 바꿉니다.",
+      "codex auth login을 실행하면 퇴역 모델이 항상 복원됩니다.",
+      "API 키를 지우면 GPT-5.5가 다시 활성화됩니다.",
+      "언제나 gpt-5.4로 바꾸면 모든 계정에서 동작합니다."
     ],
-    "answer": 1,
-    "explanation": "gpt-5.5는 ChatGPT 계정 인증만 지원합니다. ChatGPT 계정으로 로그인하거나, API 키를 계속 사용하려면 config.toml에서 model = \"gpt-5.4\"로 변경해야 합니다."
+    "answer": 0,
+    "explanation": "GPT-5.5는 ChatGPT 로그인 Codex에서 퇴역했습니다. API·API 키 세션은 별도 권한을 따르며 전체 인증을 무조건 바꾸라는 해결책은 맞지 않습니다."
   },
   {
     "id": "q2",
-    "question": "Hooks가 설정대로 동작하지 않을 때 가장 먼저 확인해야 할 것은?",
+    "question": "현재 hooks가 실행되지 않을 때 먼저 확인할 것은?",
     "options": [
-      "hooks.json 파일의 JSON 문법 오류",
-      "config.toml에 features.codex_hooks = true가 설정되어 있는지",
-      "Codex 버전이 최신인지",
-      "훅 스크립트에 실행 권한이 있는지"
+      "codex_hooks가 없으면 무조건 전체 무시라고 단정합니다.",
+      "프로젝트 신뢰·/hooks의 정의별 신뢰·기능 비활성화와 matcher입니다.",
+      "모든 hook 신뢰를 무조건 우회합니다.",
+      "모든 sandbox를 해제합니다."
     ],
     "answer": 1,
-    "explanation": "Hooks는 features.codex_hooks = true 게이트가 활성화되어야 동작합니다. 이 설정 없이는 올바른 hooks.json이나 config.toml [hooks] 섹션이 있어도 동작하지 않습니다."
+    "explanation": "현재 features.hooks는 stable·기본 true입니다. hook 정의 변경은 신뢰 재검토가 필요하며 실제 이벤트·입출력을 함께 확인합니다."
   },
   {
     "id": "q3",
@@ -45,7 +45,7 @@
       "~/.openai/skills/ 디렉토리에 스킬이 있는지"
     ],
     "answer": 1,
-    "explanation": "Codex Skills 스캔 경로는 SYSTEM(번들), ADMIN(/etc/codex/skills/), USER($HOME/.agents/skills/), REPO root($REPO_ROOT/.agents/skills/), REPO CWD($CWD/.agents/skills/)입니다. .codex/skills/는 스캔하지 않습니다."
+    "explanation": "프로젝트는 CWD부터 저장소 루트까지 각 .agents/skills, 사용자는 ~/.agents/skills에서 발견합니다. 관리자·bundled·plugin skill은 각각 별도 범위입니다."
   },
   {
     "id": "q5",
@@ -61,15 +61,15 @@
   },
   {
     "id": "q6",
-    "question": "Codex 디버깅 시 로그를 확인하는 파일 경로는?",
+    "question": "현재 CLI의 기본 진단 경로로 맞는 것은?",
     "options": [
-      "~/.codex/debug.log",
-      "~/.codex/log/codex-tui.log",
-      "/var/log/codex/error.log",
-      "~/.codex/errors.jsonl"
+      "모든 설치에 반드시 같은 plaintext 로그가 있다고 가정합니다.",
+      "codex doctor와 /debug-config로 상태를 확인합니다.",
+      "API 키 값을 echo로 출력해 공유합니다.",
+      "진단 전에 항상 --yolo를 켭니다."
     ],
     "answer": 1,
-    "explanation": "Codex TUI의 로그는 ~/.codex/log/codex-tui.log에 저장됩니다. 예상치 못한 동작이나 오류 발생 시 이 파일을 확인하면 원인 파악에 도움이 됩니다."
+    "explanation": "doctor는 설치·인증·설정·runtime 등 상태를 조사합니다. plaintext TUI 로그는 opt-in이며 공유 전 비밀값과 개인 경로를 검토합니다."
   },
   {
     "id": "q7",
@@ -81,31 +81,31 @@
       "AGENTS.md는 ASCII 문자만 지원하므로 한국어 사용이 제한됩니다."
     ],
     "answer": 1,
-    "explanation": "project_doc_max_bytes의 기본값은 32768 (32KiB)입니다. 이를 초과하면 내용이 잘립니다. config.toml에서 값을 늘리거나, 중요도가 낮은 내용을 별도 파일로 분산하는 방법으로 해결합니다."
+    "explanation": "프로젝트 지침의 기본 합산 예산은 32768바이트입니다. 중요한 지침을 짧게 유지하고 긴 자료를 분리하며 실제 적용 범위를 확인합니다."
   },
   {
     "id": "q8",
-    "question": "Codex에서 Subagent가 생성되지 않을 때 확인해야 할 config.toml 설정은?",
+    "question": "하위 에이전트가 생성되지 않을 때 확인할 현재 설정은?",
     "options": [
-      "features.subagents = true",
-      "features.multi_agent = true (기본값이므로 명시적으로 false로 설정되었는지 확인)",
-      "agents.enabled = true",
-      "multi_agent.allow = true"
+      "agents.max_depth = 1만 설정",
+      "job_max_runtime_seconds를 무조건 0으로 설정",
+      "custom agent의 danger-full-access만 설정",
+      "features.multi_agent, agents.enabled, max_concurrent_threads_per_session"
     ],
-    "answer": 1,
-    "explanation": "Subagents는 features.multi_agent = true가 기본값입니다. 만약 이 값이 명시적으로 false로 설정되어 있다면 Subagent가 동작하지 않습니다. 또한 max_threads, max_depth 한도도 확인해야 합니다."
+    "answer": 3,
+    "explanation": "현재 상한과 활성화 상태를 확인합니다. 부모 권한·도구 가용성과 개별 runtime 조건도 함께 확인하며 폐기된 한도 키에 의존하지 않습니다."
   },
   {
     "id": "q9",
-    "question": "Codex 관련 공식 문서의 올바른 기준 URL은?",
+    "question": "현재 Codex 제품 문서·설정·모델 안내의 기준은?",
     "options": [
-      "docs.openai.com/codex",
-      "developers.openai.com/codex",
-      "openai.com/docs/codex",
-      "api.openai.com/codex/docs"
+      "learn.chatgpt.com의 현재 Codex·Developer commands·Config·Models 문서",
+      "구형 codex-mcp-server 명령의 블로그만 사용",
+      "모든 자료가 영구적으로 developers.openai.com/codex 아래에만 존재",
+      "모델명은 언제나 README의 과거 표가 최우선"
     ],
-    "answer": 1,
-    "explanation": "Codex 공식 문서는 developers.openai.com/codex에 있습니다. CLI 레퍼런스(/codex/cli/reference), 설정 레퍼런스(/codex/config-reference), 모델(/codex/models) 등 세부 문서가 이 URL 하위에 있습니다."
+    "answer": 0,
+    "explanation": "제품 문서는 ChatGPT Learn의 현재 페이지와 실제 클라이언트를 대조합니다. OpenAI API·plugin 개발 문서는 별도 공식 개발자 문서를 사용합니다."
   },
   {
     "id": "q10",
@@ -121,15 +121,15 @@
   },
   {
     "id": "q11",
-    "question": "Codex에서 approval_policy로 on-failure 대신 사용해야 하는 권장 값은?",
+    "question": "untrusted 승인 정책을 새 구성으로 옮길 때 맞는 설명은?",
     "options": [
-      "untrusted",
-      "on-request",
-      "never",
-      "granular"
+      "untrusted는 모든 작업 사전 승인의 현재 유효값입니다.",
+      "never로 바꾸면 모든 제한이 유지되며 모든 위험 작업도 승인됩니다.",
+      "현재 미지원이므로 on-request와 필요한 sandbox·Rules를 함께 설계합니다.",
+      "project trust와 approval_policy는 같은 설정입니다."
     ],
-    "answer": 1,
-    "explanation": "on-failure는 deprecated되었으며 on-request로 대체되었습니다. 새 프로젝트나 마이그레이션 시 approval_policy = \"on-request\"를 사용하는 것이 권장됩니다."
+    "answer": 2,
+    "explanation": "untrusted 승인 정책은 퇴역했습니다. 프로젝트 trust_level과 구분하고 실제 파일·명령·승인 경계를 검증합니다."
   },
   {
     "id": "q12",

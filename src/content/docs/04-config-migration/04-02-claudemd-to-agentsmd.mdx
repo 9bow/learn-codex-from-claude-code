@@ -11,15 +11,12 @@ prerequisites:
   - "settings.json → config.toml 변환 이해"
 estimated_minutes: 30
 references:
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-01"
-  - title: "Codex Advanced Config"
-    url: "https://developers.openai.com/codex/config-advanced#project-instructions-discovery"
-    accessed: "2026-05-01"
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
+  - title: "AGENTS.md"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    accessed: "2026-10-23"
+  - title: "Agent approvals and security"
+    url: "https://learn.chatgpt.com/docs/agent-approvals-security"
+    accessed: "2026-10-23"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -68,7 +65,7 @@ Codex는 루트에서 CWD까지 instruction 파일을 **순서대로 합쳐서**
 
 ### project_doc_max_bytes
 
-AGENTS.md 파일의 최대 로드 크기를 제한합니다. 기본값은 32KiB입니다.
+프로젝트 지침을 합칠 때 적용하는 최대 로드 크기를 제한합니다. 기본값은 32KiB입니다. 파일을 여러 디렉터리에 나누어도 전체 예산을 함께 고려합니다.
 
 ```toml
 # ~/.codex/config.toml
@@ -147,7 +144,7 @@ project/
 CWD가 `frontend/`일 때는 프로젝트 루트 + `frontend/` AGENTS.md가 합쳐져 로드됩니다.
 
 <ConceptCard title="AGENTS.override.md 활용 시나리오">
-팀원들이 공유하는 `AGENTS.md`는 git에 커밋하고, 개인 규칙은 `~/.codex/AGENTS.override.md`에 작성하세요. 개인 override는 모든 프로젝트에서 최우선 적용되므로 팀 규칙을 유지하면서 개인 작업 스타일을 추가할 수 있습니다.
+팀원들이 공유하는 `AGENTS.md`는 git에 커밋하고, 개인 규칙은 `~/.codex/AGENTS.override.md`에 작성하세요. 개인 override는 같은 사용자 디렉터리의 일반 AGENTS.md 대신 선택됩니다. 이후 붙는 프로젝트·하위 디렉터리 지침보다 항상 우선하는 것은 아닙니다.
 </ConceptCard>
 
 ## AGENTS.md — 공유 가능한 지침 파일
@@ -165,7 +162,8 @@ Codex의 샌드박스는 파일 시스템과 네트워크 접근 같은 실행 �
 | OS | 샌드박스 기술 |
 |----|--------------|
 | macOS | Apple Seatbelt 프레임워크 (커널 레벨) |
-| Linux | Landlock + seccomp |
+| Linux | bwrap + seccomp (현재 기본 구현) |
+| Windows | MXC, 정책·기기 조건에 따른 elevated·unelevated fallback |
 
 :::note[참고]
 이 샌드박스는 `sandbox_mode = "workspace-write"` 설정과 연동되어, 에이전트가 작업 디렉터리 외부를 수정하거나 허가되지 않은 네트워크 접근을 시도할 때 커널이 직접 차단합니다.
@@ -176,7 +174,7 @@ Codex의 샌드박스는 파일 시스템과 네트워크 접근 같은 실행 �
 - `CLAUDE.md` → `AGENTS.md`로 파일명이 변경되었으며 내용은 대부분 그대로 이전 가능합니다
 - `AGENTS.md` 는 Codex가 작업 전에 읽는 공유 가능한 프로젝트 지침 파일입니다
 - Codex는 루트에서 CWD까지 모든 `AGENTS.md`를 concat하므로 디렉터리별 세분화가 가능합니다
-- `AGENTS.override.md`는 개인 또는 팀의 최우선 오버라이드 파일입니다
+- `AGENTS.override.md`는 같은 디렉터리의 일반 지침을 대체합니다
 - `project_doc_max_bytes`로 로드 크기를 제한하고, `project_doc_fallback_filenames`로 대체 파일명을 지정할 수 있습니다
-- 글로벌 `~/.codex/AGENTS.override.md`는 모든 프로젝트에서 가장 높은 우선순위를 가집니다
+- 글로벌 지침 다음에 프로젝트 지침을 합치며 현재 디렉터리에 가까운 지침이 뒤에 놓입니다
 - 샌드박스와 approval policy는 AGENTS.md 지침과 별개로 파일·명령 실행 권한을 제한합니다

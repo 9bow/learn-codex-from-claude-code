@@ -10,98 +10,50 @@ prerequisites:
   - "Codex 인증 방식 이해 (ChatGPT 인증 권장)"
 estimated_minutes: 25
 references:
-  - title: "Codex App"
-    url: "https://developers.openai.com/codex/app"
-    accessed: "2026-05-01"
-  - title: "Codex Automations"
-    url: "https://developers.openai.com/codex/app/automations"
-    accessed: "2026-05-01"
-  - title: "Codex Authentication"
-    url: "https://developers.openai.com/codex/auth"
-    accessed: "2026-05-01"
-  - title: "Moving to the new ChatGPT desktop app"
-    url: "https://help.openai.com/en/articles/20001276"
-    accessed: "2026-07-24"
+  - title: "ChatGPT desktop app"
+    url: "https://learn.chatgpt.com/docs/app"
+    accessed: "2026-10-23"
+  - title: "Linux app"
+    url: "https://learn.chatgpt.com/docs/linux/linux-app"
+    accessed: "2026-10-23"
+  - title: "Models"
+    url: "https://learn.chatgpt.com/docs/models"
+    accessed: "2026-10-23"
+  - title: "Git worktrees"
+    url: "https://learn.chatgpt.com/docs/environments/git-worktrees"
+    accessed: "2026-10-23"
 ---
 
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
 import Quiz from '../../../components/learning/Quiz';
 
-Codex 앱은 2026년 2월 2일 macOS에서 출시되었고, 3월 4일 Windows로 확장되었습니다. 2026년 7월부터 기존 Codex 앱을 업데이트하면 Chat, Work, Codex를 통합한 **새 ChatGPT 데스크톱 앱** 으로 전환됩니다. 기존 Codex 대화와 프로젝트는 유지되며, Codex 화면의 멀티 에이전트·diff 검토 워크플로도 계속 사용할 수 있습니다.
+## 현재 데스크톱 앱
 
-## 설치
+현재 Codex는 ChatGPT 데스크톱 앱에서 사용할 수 있습니다. 앱에서 ChatGPT 또는 Codex를 선택하며, ChatGPT 안에서는 Chat과 Work를 전환합니다. macOS·Windows 설치와 Linux preview를 공식 안내로 구분합니다.
 
-### macOS / Windows
+## 설치와 로그인
 
-공식 [Codex app 문서](https://developers.openai.com/codex/app)에서 macOS 또는 Windows용 앱을 다운로드합니다. 설치 후 화면에 `ChatGPT`라는 제품명이 표시되어도 정상이며, 전역 전환기에서 Codex를 선택하면 됩니다.
+[데스크톱 앱 문서](https://learn.chatgpt.com/docs/app)에서 현재 다운로드 경로를 엽니다. Linux는 [배포판·아키텍처별 설치 안내](https://learn.chatgpt.com/docs/linux/linux-app)를 따릅니다. 임의의 macOS·Windows 최소 버전을 이 문서에 고정하지 않고 설치기의 요구사항을 확인합니다.
 
-:::note[시스템 요구사항]
-macOS 13 Ventura 이상, Windows 10/11 (64-bit) 이상을 권장합니다.
-:::
+앱을 열고 로그인한 뒤 프로젝트·폴더·대화 중 작업 위치를 선택합니다. API 키 로그인은 로컬 Codex 작업에 사용할 수 있지만 ChatGPT workspace·Cloud·OAuth 연결의 지원 범위가 다릅니다.
 
-## 첫 실행
+## 모델 선택
 
-앱을 처음 열면 인증 화면이 나타납니다.
+2026-10-23 공식 모델 문서는 GPT-6.1 Sol을 복잡한 코딩 작업의 후보로, GPT-6 Luna를 명확하고 반복적인 작업의 후보로 안내합니다. 실제 제공 여부는 플랜·계정·클라이언트·관리자 정책에 달려 있습니다.
 
-1. **ChatGPT 계정으로 로그인** 선택 (권장 — gpt-5.5 및 Cloud 기능 사용 가능)
-2. 브라우저에서 OpenAI OAuth 완료
-3. 앱으로 자동 복귀
+GPT-5.5는 2026-10-14부터 ChatGPT 로그인 Codex에서 퇴역했습니다. API와 API 키 인증 세션은 이 퇴역의 영향을 받지 않습니다. 이전 모델을 쓰는 예약 작업과 저장된 설정도 확인합니다.
 
-CLI와 IDE 확장은 로그인 캐시를 공유합니다. 앱도 ChatGPT 계정 또는 API 키로 로그인할 수 있으며, API 키로 로그인하면 cloud threads 같은 일부 기능은 사용할 수 없을 수 있습니다.
+## 로컬과 worktree 선택
 
-## CLI 세션과의 연동
+로컬 대화는 선택한 checkout을 직접 수정합니다. worktree를 선택한 대화는 별도 checkout에서 작업하며 Git 메타데이터는 공유합니다. 여러 대화를 실행한다고 모두 자동 격리되거나 merge 충돌이 사라지는 것은 아닙니다.
 
-Desktop App과 CLI는 동일한 `~/.codex/` 디렉터리를 공유합니다.
+작업이 끝나면 파일·diff·테스트 결과를 함께 검토합니다. 대화 이동에는 지원되는 Handoff 또는 CLI의 `/app` 흐름을 사용하고, 파일 저장 형식을 직접 조작하지 않습니다.
 
-| 공유 항목 | 경로 |
-|-----------|------|
-| 설정 | `~/.codex/config.toml` |
-| 세션 기록 | `~/.codex/sessions/` |
-| 히스토리 | `~/.codex/history.jsonl` |
-| 스킬 | `$HOME/.agents/skills/` |
+## Skills와 예약 작업
 
-CLI에서 시작한 세션을 Desktop App에서 `codex resume <SESSION_ID>`로 이어받거나, 반대로 App에서 시작한 세션을 CLI로 이어갈 수 있습니다.
+Skills 메뉴에서 스킬을 탐색·작성할 수 있습니다. 로컬 skill과 플러그인에 묶인 skill은 설치 위치와 배포 방식이 다르므로 모두 `~/.agents/skills/`에 저장된다고 가정하지 않습니다.
 
-:::tip[워크트리 기본 지원]
-Desktop App은 각 에이전트가 **격리된 코드 복사본(워크트리)** 에서 작업합니다. 여러 에이전트가 동시에 다른 기능을 개발해도 로컬 git 브랜치에 영향을 주지 않으며 충돌이 발생하지 않습니다.
-:::
+예약 작업은 실행 위치를 먼저 정합니다. 로컬 프로젝트 작업은 컴퓨터와 앱이 켜져 있어야 합니다. 지원되는 웹 예약 작업은 별도의 클라우드 맥락에서 실행합니다.
 
-## 주요 UI 기능
-
-### 멀티 에이전트 동시 관리
-
-좌측 패널에서 실행 중인 에이전트 스레드 목록을 확인하고 전환할 수 있습니다. 각 에이전트는 독립된 컨텍스트를 유지합니다.
-
-### Diff 검토 및 코멘트
-
-에이전트가 파일을 수정하면 앱 내 diff 뷰어에서 변경 내용을 검토할 수 있습니다. 코멘트를 남기고 에디터에서 바로 열기도 지원합니다.
-
-### Automations
-
-스케줄 기반 백그라운드 자동 작업을 설정할 수 있습니다. 예: 이슈 자동 분류, CI 실패 요약, 일일 릴리스 브리프 생성.
-
-## 스킬 UI 첫인상
-
-Desktop App은 **스킬 생성 및 관리 전용 UI** 를 제공합니다. CLI에서는 `$skill-name` 형태로 호출해야 했던 스킬을 앱에서는 카드 형태로 탐색하고 설치할 수 있습니다.
-
-```
-앱 내 스킬 탐색 경로:
-Skills 탭 → Browse → 카탈로그에서 선택 → Install
-```
-
-설치된 스킬은 `$HOME/.agents/skills/`에 저장되며 CLI에서도 즉시 사용 가능합니다.
-
-<ConceptCard title="/personality 명령">
-Desktop App과 CLI에서 `/personality` 명령 또는 `personality` 설정으로 에이전트 응답 스타일을 전환할 수 있습니다. 공식 config 값은 `none`, `friendly`, `pragmatic` 입니다.
-</ConceptCard>
-
-## 핵심 정리
-
-- 통합 ChatGPT 데스크톱 앱의 Codex 화면은 macOS와 Windows를 모두 지원합니다
-- 기존 Codex 앱 사용자는 업데이트 후 대화와 프로젝트를 유지한 채 새 앱으로 전환됩니다
-- 첫 실행 시 ChatGPT 인증을 권장합니다 — gpt-5.5와 Cloud 기능 사용이 가능합니다
-- CLI와 동일한 `~/.codex/` 디렉터리를 공유하므로 세션과 설정이 자동으로 연동됩니다
-- 워크트리 기본 지원으로 여러 에이전트가 충돌 없이 동시 작업할 수 있습니다
-- 스킬 카드 UI, diff 검토, Automations 등 CLI에 없는 시각적 기능을 제공합니다
+CLI·IDE·앱의 공통 설정은 로컬 Codex 계층을 따르지만 이미 실행 중인 대화나 다른 컴퓨터가 즉시 같은 상태가 되지는 않습니다. [08-05 연동](/learn-codex-from-claude-code/08-desktop-app/08-05-cli-ide-app-sync/)에서 재개와 원격 연결의 차이를 확인합니다.
 
 <Quiz client:load section="03" />

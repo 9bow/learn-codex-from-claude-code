@@ -13,51 +13,51 @@
   },
   {
     "id": "q2",
-    "question": "Codex Desktop App에서 워크트리(worktree)를 사용하는 이유는?",
+    "question": "Git worktree가 제공하는 격리는?",
     "options": [
-      "더 빠른 git 커밋을 위해 사용합니다.",
-      "각 에이전트가 격리된 코드 복사본에서 작업하여 충돌 없이 로컬 git에 영향을 주지 않습니다.",
-      "원격 저장소와 자동 동기화를 위해 사용합니다.",
-      "코드 히스토리를 영구 보존하기 위해 사용합니다."
+      "어떤 변경도 원본 저장소와 관련이 없어집니다.",
+      "merge 충돌이 절대 발생하지 않습니다.",
+      "파일 checkout을 분리하지만 Git 메타데이터와 merge 충돌은 별도로 관리합니다.",
+      "모든 대화가 자동으로 worktree에 들어갑니다."
     ],
-    "answer": 1,
-    "explanation": "워크트리 기본 지원으로 각 에이전트가 격리된 코드 복사본에서 작업합니다. 에이전트 간 충돌이 없으며 로컬 git 저장소에 직접 영향을 주지 않습니다."
+    "answer": 2,
+    "explanation": "로컬 대화와 worktree 대화를 구분합니다. 별도 checkout은 동시 덮어쓰기를 줄이지만 변경 통합과 테스트는 계속 필요합니다."
   },
   {
     "id": "q3",
-    "question": "Codex Desktop App의 Auto Tasks 기능으로 할 수 없는 것은?",
+    "question": "로컬 프로젝트 예약 작업에서 먼저 확인할 것은?",
     "options": [
-      "이슈 자동 분류",
-      "CI 실패 요약",
-      "일일 릴리스 브리프 생성",
-      "실시간 코드 자동 완성"
+      "모든 예약 작업은 로컬 컴퓨터가 꺼져도 동일하게 실행됩니다.",
+      "CLI에만 예약 관리 화면이 있습니다.",
+      "skill 설치만 하면 모든 서비스 쓰기 권한을 얻습니다.",
+      "실행할 컴퓨터·앱·프로젝트 또는 worktree의 가용 상태입니다."
     ],
     "answer": 3,
-    "explanation": "Auto Tasks는 스케줄 기반 백그라운드 자동 작업으로, 이슈 분류, CI 실패 요약, 일일 릴리스 브리프 등을 처리합니다. 실시간 코드 자동 완성은 IDE 확장의 기능입니다."
+    "explanation": "로컬 예약 작업은 필요한 로컬 환경이 켜져 있어야 합니다. 웹·Cloud 예약 작업의 실행 위치와 구분합니다."
   },
   {
     "id": "q4",
-    "question": "Codex Desktop App과 CLI/IDE 확장 간의 설정 동기화 방식은?",
+    "question": "로컬 설정 공유에 대한 올바른 설명은?",
     "options": [
-      "클라우드 서버를 통해 실시간 동기화됩니다.",
-      "CLI/IDE 확장의 세션과 설정(~/.codex/config.toml)을 그대로 공유합니다.",
-      "Desktop App 전용 별도 설정 파일을 사용합니다.",
-      "수동으로 내보내기/가져오기를 해야 합니다."
+      "공통 설정 계층을 쓰지만 열린 세션과 다른 컴퓨터는 별도로 확인합니다.",
+      "CLI 플래그는 모든 컴퓨터에 즉시 동기화됩니다.",
+      "설정 공유는 세션 파일의 자동 복제를 뜻합니다.",
+      "원격 서버는 로컬 인증을 자동으로 받습니다."
     ],
-    "answer": 1,
-    "explanation": "Codex Desktop App은 CLI/IDE 확장의 세션과 설정(~/.codex/config.toml)을 그대로 활용합니다. 별도 동기화 없이 동일한 설정 파일을 공유합니다."
+    "answer": 0,
+    "explanation": "설정 계층, 세션 재개, 원격 연결은 다른 기능입니다. 현재 host·CODEX_HOME·세션 적용값을 확인합니다."
   },
   {
     "id": "q5",
-    "question": "Codex Desktop App이 macOS에 이어 Windows를 지원하기 시작한 날짜는?",
+    "question": "다른 컴퓨터에서 세션을 이어가려면?",
     "options": [
-      "2025년 12월 1일",
-      "2026년 1월 15일",
-      "2026년 3월 4일",
-      "2026년 4월 1일"
+      "세션 ID만 입력하면 모든 기록이 자동 복제됩니다.",
+      "지원되는 원격 연결과 그 호스트의 파일·인증·상태를 확인합니다.",
+      "history.jsonl이 없으면 Cloud가 자동 복원합니다.",
+      "--all을 쓰면 모든 기기가 동시에 연결됩니다."
     ],
-    "answer": 2,
-    "explanation": "Codex Desktop App은 macOS 출시 후 2026년 3월 4일에 Windows로 확장되었습니다."
+    "answer": 1,
+    "explanation": "로컬 세션 공유가 기기 간 자동 동기화를 보장하지 않습니다. 원격 호스트의 실행 환경과 권한을 별도로 구성합니다."
   },
   {
     "id": "q6",
@@ -85,50 +85,50 @@
   },
   {
     "id": "q8",
-    "question": "Codex Desktop App의 프로젝트별 스레드 기능의 장점은?",
+    "question": "대화를 나누어도 여전히 필요한 것은?",
     "options": [
-      "각 스레드가 별도 API 키를 사용합니다.",
-      "컨텍스트 유실 없이 프로젝트 간 작업 전환이 가능합니다.",
-      "스레드당 무제한 토큰을 사용할 수 있습니다.",
-      "스레드가 자동으로 git 브랜치를 생성합니다."
+      "실제 Git 상태·검증 결과·컨텍스트 압축의 영향을 확인하는 일입니다.",
+      "모든 과거 대화가 무한히 정확히 기억된다고 가정하기",
+      "같은 checkout의 파일 충돌을 무시하기",
+      "요구사항을 지우고 매번 새 목표만 만들기"
     ],
-    "answer": 1,
-    "explanation": "프로젝트별 스레드를 통해 컨텍스트 유실 없이 여러 프로젝트 간 작업 전환이 가능합니다. 각 프로젝트의 대화 맥락이 독립적으로 보존됩니다."
+    "answer": 0,
+    "explanation": "대화 분리는 작업 정리에 도움이 되지만 무한한 맥락 보존을 보장하지 않습니다. 필요한 결정과 검증 결과를 산출물에 남깁니다."
   },
   {
     "id": "q9",
-    "question": "Codex Desktop App에서 원격 앱 서버와 연결하는 CLI 명령 조합은?",
+    "question": "app-server를 외부에 연결할 때 올바른 접근은?",
     "options": [
-      "codex server --start와 codex --connect",
-      "codex app-server --listen ws://...와 codex --remote ws://...",
-      "codex daemon --port 8080와 codex --host localhost:8080",
-      "codex serve와 codex client --url"
+      "ws://0.0.0.0에 무인증으로 공개합니다.",
+      "인증과 안전한 전송·접근 제한을 구성하고 로컬 개발은 loopback부터 사용합니다.",
+      "WebSocket은 언제나 자동 암호화됩니다.",
+      "app-server는 모든 MCP 클라이언트와 그대로 호환됩니다."
     ],
     "answer": 1,
-    "explanation": "codex app-server --listen ws://...로 원격 앱 서버를 시작하고, codex --remote ws://...로 클라이언트를 연결합니다. 원격 환경에서 Codex를 사용할 때 유용합니다."
+    "explanation": "app-server는 Codex 전용 프로토콜입니다. 외부 전송은 TLS 또는 안전한 터널과 인증·접근 제한을 별도로 구성합니다. 현재 app-server 명령은 experimental이며 프로덕션 워크로드를 지원하지 않습니다."
   },
   {
     "id": "q10",
-    "question": "Codex Subagents의 최대 스레드 수(max_threads) 기본값은?",
+    "question": "현재 자식 동시 상한에 대한 설명은?",
     "options": [
-      "3",
-      "4",
-      "6",
-      "10"
+      "기본값은 모든 설치에서 영원히 6입니다.",
+      "max_depth = 1이 현재 필수 공개 설정입니다.",
+      "max_concurrent_threads_per_session은 주 에이전트를 제외합니다.",
+      "상한에는 반드시 모든 Cloud 사용자가 포함됩니다."
     ],
     "answer": 2,
-    "explanation": "config.toml의 [agents] 섹션에서 max_threads = 6이 기본값입니다. 또한 max_depth = 1, job_max_runtime_seconds = 1800으로 제한됩니다."
+    "explanation": "공식 Subagents 문서는 생략 시 Codex가 기본값을 정한다고 안내합니다. max_threads는 이전 이름의 별칭입니다."
   },
   {
     "id": "q11",
-    "question": "Codex에서 새 Subagent를 생성하는 도구 함수는?",
+    "question": "하위 에이전트의 sandbox는 어떻게 정해지나요?",
     "options": [
-      "create_agent",
-      "spawn_agent",
-      "launch_agent",
-      "start_agent"
+      "explorer 역할이면 항상 독립 read-only sandbox가 생깁니다.",
+      "custom agent의 sandbox_mode가 부모를 무조건 덮습니다.",
+      "자식은 항상 danger-full-access입니다.",
+      "부모 턴의 sandbox와 승인 정책을 상속합니다."
     ],
-    "answer": 1,
-    "explanation": "Subagent 관련 도구 함수는 spawn_agent(생성), send_input(입력), resume_agent(재개), wait_agent(대기), close_agent(종료)입니다. spawn_agent로 새 에이전트를 생성합니다."
+    "answer": 3,
+    "explanation": "custom agent의 sandbox_mode·approval_policy·provider·MCP는 부모 설정을 대체하지 않습니다. 실제 읽기 전용 경계는 부모에서 설정합니다."
   }
 ]

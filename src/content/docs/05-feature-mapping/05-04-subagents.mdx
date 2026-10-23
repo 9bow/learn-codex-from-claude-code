@@ -10,157 +10,61 @@ prerequisites:
   - "Claude Code subagents 사용 경험"
 estimated_minutes: 25
 references:
-  - title: "Codex Subagents"
-    url: "https://developers.openai.com/codex/subagents"
-    accessed: "2026-05-01"
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
+  - title: "Subagents"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+    accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-23"
 ---
 
-import Compare from '../../../components/learning/Compare.astro';
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
+## 하위 에이전트로 나눌 작업
 
-## Claude Code의 에이전트 파일 형식
+하위 에이전트는 독립적인 조사·구현·검증 작업을 위임받는 자식 에이전트입니다. 현재 Codex는 기본으로 하위 에이전트 작업을 활성화하며 `default`, `worker`, `explorer` 역할을 제공합니다. 역할 이름만으로 읽기 전용 sandbox가 생기지는 않습니다.
 
-Claude Code는 `.claude/agents/<name>.md` 파일에 YAML frontmatter와 마크다운 본문으로 에이전트를 정의합니다.
-
-```markdown
----
-name: reviewer
-description: 코드 리뷰를 수행하는 에이전트
-model: claude-sonnet-4-6
-tools:
-  - Read
-  - Bash
-skills:
-  - code-review
----
-
-당신은 시니어 엔지니어입니다. 제출된 코드를 리뷰하고
-버그, 성능 문제, 보안 취약점을 찾아 보고하세요.
+```text
+현재 브랜치와 main의 차이를 검토해줘.
+보안, 호환성, 테스트 누락을 각각 한 에이전트에 맡겨줘.
+파일은 수정하지 말고 모든 결과를 모아 근거와 함께 보고해줘.
 ```
 
-## Codex의 에이전트 파일 형식
+도구 호출은 Codex가 수행합니다. `spawn_agent` 같은 내부 도구 이름은 셸 명령이 아니며 실행 환경에 따라 노출 이름과 인자가 다를 수 있습니다. 사용자 프롬프트에는 역할·범위·결과·기다릴 조건을 명시하는 것이 핵심입니다.
 
-Codex는 `~/.codex/agents/<name>.toml` 또는 `.codex/agents/<name>.toml` 에 TOML 형식으로 에이전트를 정의합니다.
+## 사용자 정의 에이전트
+
+Claude Code의 `.claude/agents/<name>.md`는 Codex의 `.codex/agents/<name>.toml` 또는 `~/.codex/agents/<name>.toml`로 옮깁니다.
 
 ```toml
+# .codex/agents/reviewer.toml
 name = "reviewer"
-description = "코드 리뷰를 수행하는 에이전트"
-model = "gpt-5.4"
+description = "Review security and behavior regressions"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "high"
-sandbox_mode = "read-only"
 developer_instructions = """
-당신은 시니어 엔지니어입니다. 제출된 코드를 리뷰하고
-버그, 성능 문제, 보안 취약점을 찾아 보고하세요.
+Inspect the assigned diff and relevant tests.
+Report actionable defects with file locations and evidence.
+Do not edit files.
 """
 ```
 
-## 필드 매핑 표
+`name`, `description`, `developer_instructions`가 필수입니다. 모델은 계정에 제공되는 값으로 바꿉니다. Claude 모델·도구 목록·hooks 필드를 그대로 복사하지 않습니다.
 
-| Claude Code (YAML) | Codex (TOML) | 설명 |
-|--------------------|--------------|------|
-| `name` | `name` | 에이전트 이름 |
-| `description` | `description` | 에이전트 설명 |
-| `model` | `model` | 사용 모델 |
-| — | `model_reasoning_effort` | 추론 깊이 |
-| — | `sandbox_mode` | 샌드박스 모드 |
-| 마크다운 본문 | `developer_instructions` | 에이전트 지침 |
-| `tools` | (approval_policy로 제어) | 허용 도구 |
-| `skills` | (SKILL.md에서 자동 로드) | 사용 스킬 |
+## 부모 권한을 상속한다
 
-## 변환 예시
+하위 에이전트는 부모 턴의 sandbox와 승인 정책을 상속합니다. custom agent 파일에 `sandbox_mode`, `approval_policy`, `model_provider`, `mcp_servers`를 넣어 부모 설정을 바꿀 수 없습니다. "파일 수정 금지"는 역할 지침이며 별도 OS 격리가 아닙니다. 실제 읽기 전용 실행이 필요하면 부모 세션을 `read-only`로 시작합니다.
 
-<Compare>
-  <Fragment slot="left">
-  **`.claude/agents/test-writer.md`**
-  ```markdown
-  ---
-  name: test-writer
-  description: 테스트 코드를 작성하는 에이전트
-  model: claude-haiku-4-5
-  tools:
-    - Read
-    - Write
-    - Bash
-  ---
+```bash
+codex --sandbox read-only "reviewer를 사용해 변경을 검토해줘"
+```
 
-  주어진 함수에 대한 단위 테스트를
-  Jest 형식으로 작성합니다.
-  커버리지 80% 이상을 목표로 합니다.
-  ```
-
-  </Fragment>
-  <Fragment slot="right">
-  **`.codex/agents/test-writer.toml`**
-  ```toml
-  name = "test-writer"
-  description = "테스트 코드를 작성하는 에이전트"
-  model = "gpt-5.4-mini"
-  model_reasoning_effort = "medium"
-  sandbox_mode = "workspace-write"
-  developer_instructions = """
-  주어진 함수에 대한 단위 테스트를
-  Jest 형식으로 작성합니다.
-  커버리지 80% 이상을 목표로 합니다.
-  """
-  ```
-
-  </Fragment>
-</Compare>
-
-## 빌트인 에이전트 역할
-
-Codex는 사용자 정의 에이전트 외에 세 가지 빌트인 역할을 제공합니다.
-
-| 역할 | 설명 |
-|------|------|
-| `default` | 기본 메인 에이전트 |
-| `worker` | 서브태스크를 병렬 처리하는 워커 |
-| `explorer` | 파일 시스템 탐색 및 정보 수집 전문 |
-
-## 에이전트 생성/제어 도구
-
-Codex에서 에이전트를 프로그래밍 방식으로 제어할 때 사용하는 도구입니다.
-
-| 도구 | 설명 |
-|------|------|
-| `spawn_agent` | 새 에이전트 스레드 생성 |
-| `send_input` | 실행 중인 에이전트에 입력 전송 |
-| `resume_agent` | 일시 중지된 에이전트 재개 |
-| `wait_agent` | 에이전트 완료까지 대기 |
-| `close_agent` | 에이전트 스레드 종료 |
-
-Claude Code에서는 에이전트 간 조율을 주로 SKILL.md나 프롬프트에서 자연어로 기술했지만, Codex는 위 도구를 통해 구조적으로 제어합니다.
-
-## 에이전트 한도 설정
-
-`config.toml` 의 `[agents]` 섹션으로 동시 실행 한도를 조정할 수 있습니다.
+## 동시 실행 제한
 
 ```toml
 [agents]
-max_threads = 6           # 최대 동시 에이전트 스레드
-max_depth = 1             # 에이전트 중첩 깊이
-job_max_runtime_seconds = 1800  # 단일 작업 최대 실행 시간 (초)
+enabled = true
+max_concurrent_threads_per_session = 4
 ```
 
-:::caution[주의]
-`max_depth = 1` 기본값은 에이전트가 또 다른 에이전트를 재귀적으로 생성하는 것을 제한합니다. 복잡한 멀티 에이전트 파이프라인을 구성할 때는 이 값을 높여야 합니다.
-:::
+위 상한은 주 에이전트를 제외한 열린 자식 스레드 수입니다. 값을 생략하면 Codex가 기본값을 정합니다. `max_threads`는 이전 이름의 별칭입니다. `max_depth`는 현재 schema에서 V1 전용이며 V2는 무시합니다. `job_max_runtime_seconds`는 현재 공개 schema에 없습니다. 과거 한도가 현재 backend에도 적용된다고 가정하지 않습니다.
 
-<ConceptCard title="TUI에서 에이전트 전환">
-Codex TUI에서 `/agent` 커맨드를 사용하면 현재 실행 중인 에이전트 스레드 목록을 보고 전환할 수 있습니다. Claude Code에는 없는 기능으로, 여러 에이전트를 동시에 관리할 때 유용합니다.
-</ConceptCard>
-
-:::tip[팁]
-서브태스크가 많은 경우 `worker` 빌트인 역할로 에이전트를 정의하면 Codex가 자동으로 병렬 처리를 최적화합니다. `model = "gpt-5.4-mini"` 와 함께 사용하면 비용 효율도 높아집니다.
-:::
-
-## 핵심 정리
-
-- Claude Code의 `.claude/agents/<name>.md` 는 Codex의 `.codex/agents/<name>.toml` 로 변환합니다
-- 마크다운 본문(에이전트 지침)은 TOML의 `developer_instructions` 필드로 이동합니다
-- Codex는 `default`, `worker`, `explorer` 세 가지 빌트인 에이전트 역할을 제공합니다
-- `spawn_agent`, `wait_agent` 등의 도구로 에이전트를 구조적으로 제어할 수 있습니다
-- `[agents]` 섹션으로 최대 스레드 수, 중첩 깊이, 실행 시간 한도를 설정합니다
+CLI에서는 `/subagents`로 자식 스레드를 전환합니다. `/agents`는 서버의 대화 목록을 여는 별도 명령입니다. 병렬 구현이 같은 파일을 바꾼다면 담당 파일을 나누거나 worktree를 분리하고, 합친 뒤 전체 테스트를 수행합니다.

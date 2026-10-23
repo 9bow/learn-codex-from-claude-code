@@ -11,12 +11,15 @@ prerequisites:
   - "Claude Code CLAUDE.md, settings.json 사용 경험"
 estimated_minutes: 25
 references:
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-01"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "AGENTS.md"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    accessed: "2026-10-23"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-23"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -32,7 +35,7 @@ Claude Code는 **JSON** 설정을 사용합니다. Codex는 **TOML** 을 사용�
 
 <Compare>
   <Fragment slot="left">
-```json
+```jsonc
 // ~/.claude/settings.json
 {
   "model": "claude-sonnet-4-6",
@@ -47,7 +50,7 @@ Claude Code는 **JSON** 설정을 사용합니다. Codex는 **TOML** 을 사용�
   <Fragment slot="right">
 ```toml
 # ~/.codex/config.toml
-model = "gpt-5.4"
+model = "gpt-6.1-sol"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 allow_login_shell = true
@@ -59,7 +62,7 @@ allow_login_shell = true
 TOML의 주요 특징:
 - 주석은 `#` 으로 시작
 - 섹션은 `[섹션명]` 으로 구분
-- 배열은 `[[배열섹션]]` (double bracket)
+- 배열 값은 `["value"]`, 테이블 배열은 `[[table]]` 형식
 - 문자열은 큰따옴표, 숫자는 따옴표 없음
 
 ## AGENTS.md — Codex의 CLAUDE.md
@@ -96,19 +99,19 @@ project_doc_fallback_filenames = ["TEAM_GUIDE.md", ".agents.md"]
 
 ## Sandbox 자동 적용
 
-Claude Code는 기본적으로 권한을 하나씩 물어봅니다 (`default` 모드). Codex는 처음부터 **sandbox** 가 활성화됩니다.
+Claude Code도 권한 모드와 Bash sandbox를 제공합니다. 기본 모드는 버전·계정·정책을 확인합니다. Codex도 승인 정책과 실제 명령 sandbox를 구분합니다.
 
 ```toml
-# 기본값 (명시하지 않아도 이렇게 동작)
+# 일반 개발용 명시적 예시. 현재 세션 기본값은 /status에서 확인
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 ```
 
 | 설정 | 의미 |
 |------|------|
-| `approval_policy = "untrusted"` | 모든 작업 승인 필요 |
+| `approval_policy = "untrusted"` | 현재 미지원. 프로젝트 신뢰 설정과 구분 |
 | `approval_policy = "on-request"` | 에이전트가 필요할 때 요청 (기본값) |
-| `approval_policy = "never"` | 승인 없이 자동 실행 |
+| `approval_policy = "never"` | 새 승인 요청 없음. 경계 밖 작업은 실패 |
 | `approval_policy = { granular = { ... } }` | 세분화된 규칙 기반 |
 | `sandbox_mode = "read-only"` | 파일 읽기만 허용 |
 | `sandbox_mode = "workspace-write"` | 작업 디렉토리 쓰기 허용 (기본값) |
@@ -138,7 +141,7 @@ Claude Code의 `/slash-command` 에 대응하는 Codex의 skill 호출은 **`$sk
 # Codex: 슬래시 커맨드 (TUI 내)
 /model
 /permissions
-/agent
+/subagents
 /review
 
 # Codex: skill 호출 (프롬프트에 입력)
@@ -169,7 +172,7 @@ Claude Code와 Codex 모두 세션 히스토리를 저장하지만 위치가 다
 | 홈 디렉토리 | `~/.claude/` | `~/.codex/` (환경변수 `CODEX_HOME`) |
 | 글로벌 설정 | `~/.claude/settings.json` | `~/.codex/config.toml` |
 | 세션 저장 | 내부 관리 | `~/.codex/sessions/` |
-| 로그 | — | `~/.codex/log/codex-tui.log` |
+| 로그 | 설치별 진단 흐름 확인 | 현재 TUI plaintext 로그는 opt-in, `log_dir` 확인 |
 | 히스토리 | — | `~/.codex/history.jsonl` |
 
 ## AGENTS.md — 공유 가능한 프로젝트 지침
@@ -185,7 +188,7 @@ Claude Code와 Codex 모두 세션 히스토리를 저장하지만 위치가 다
 - Codex 설정은 **TOML** 형식 (`~/.codex/config.toml`)입니다. JSON이 아닙니다
 - `CLAUDE.md` 에 대응하는 파일은 **`AGENTS.md`** 입니다. 위치 우선순위가 다릅니다
 - `AGENTS.md` 는 Codex가 공식적으로 읽는 프로젝트 지침 파일이며, 다른 도구와 병행할 때는 지원 여부를 확인해야 합니다
-- Codex는 기본적으로 **sandbox** 가 활성화됩니다 (`workspace-write` + `on-request`)
+- 현재 sandbox·승인 기본값은 `/status`에서 확인하며 `codex exec` 기본은 read-only입니다
 - skill 호출은 프롬프트에 **`$skill-name`** 을 입력하거나, description 매칭으로 자동 호출됩니다
 - `--yolo` 플래그는 모든 sandbox와 승인을 우회하므로 신중하게 사용해야 합니다
 - 세션·로그 파일은 `~/.codex/` 아래에 저장됩니다

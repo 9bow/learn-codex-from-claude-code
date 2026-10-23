@@ -10,9 +10,9 @@
 | approval policy | 승인 정책 | 명령·권한 요청에서 Codex가 사용자 승인을 요구하는 방식 | [Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference) |
 | sandbox mode | 샌드박스 모드 | 에이전트가 명령으로 접근할 수 있는 파일·실행 범위를 제한하는 방식 | [Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference) |
 | reasoning effort | 추론 수준(reasoning effort) | 작업에 사용할 추론 강도를 선택하는 설정 | [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) |
-| subagent | 하위 에이전트(subagent) | 주 작업이 독립적인 하위 작업을 병렬로 위임하는 전문 에이전트 | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) |
+| subagent | 하위 에이전트(subagent) | 부모가 독립적인 하위 작업을 맡기는 자식 에이전트 | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) |
 | worktree | Git 워크트리(Git worktree) | 하나의 Git 저장소에서 여러 checkout을 병렬로 작업하게 하는 Git 기능 | [Worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) |
-| plugin | 플러그인(plugin) | skills, connectors, MCP servers 등 재사용 기능을 묶은 배포 단위 | [Plugins](https://learn.chatgpt.com/docs/plugins) |
+| plugin | 플러그인(plugin) | skills, connectors, MCP servers 등 기능을 묶어 설치·배포하는 단위 | [Plugins](https://learn.chatgpt.com/docs/plugins) |
 | connector | 커넥터(connector) | 외부 서비스의 도구와 데이터에 연결하는 통합 구성 요소 | [Plugins](https://learn.chatgpt.com/docs/plugins) |
 | Model Context Protocol (MCP) | 모델 컨텍스트 프로토콜(MCP) | AI 애플리케이션이 로컬 또는 원격 도구 서버와 연결하는 프로토콜 | [MCP and connectors](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) |
 | WebMCP | 웹MCP(WebMCP) | 방문한 웹사이트가 브라우저 안 에이전트에 제공하는 도구 방식 | [Site tools](https://learn.chatgpt.com/docs/webmcp) |
@@ -24,6 +24,11 @@
 | app server | 앱 서버(app server) | Codex 앱·통합 클라이언트가 Codex 기능과 통신하도록 제공하는 서버 인터페이스 | [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) |
 | context pollution | 컨텍스트 오염(context pollution) | 중요한 요구사항이 불필요한 로그·중간 결과에 묻히는 현상 | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) |
 | context rot | 컨텍스트 열화(context rot) | 대화에 덜 관련된 정보가 쌓이면서 작업 신뢰도가 떨어지는 현상 | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) |
+| permission profile | 권한 프로필(permission profile) | 파일·네트워크 접근 경계를 이름으로 묶은 정책 | [Permissions](https://learn.chatgpt.com/docs/permissions) |
+| automatic approval review | 자동 승인 검토 | 검토 대상 승인 요청을 별도 리뷰어가 평가하는 흐름 | [Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference) |
+| input history | 입력 이력(input history) | 로컬 입력 탐색에 쓰는 이력. 전체 rollout·로그와 구분 | [Environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables) |
+
+Codex 제품 용어와 위 근거는 2026-10-23에 다시 대조했습니다. 앞의 용어집 확인일은 별도이며 이번 점검에서 그 용어집을 재조회하지 않았습니다.
 
 ## 표기 원칙
 

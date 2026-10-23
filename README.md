@@ -26,7 +26,7 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 6. Skills 마이그레이션: Claude Code Skills를 Codex Agent Skills로 변환
 7. 일상 워크플로우: 코드 작성, 디버깅, 리뷰, CI, 프롬프팅 습관, best practices
 8. ChatGPT Desktop App: projects, worktree, 예약 작업, thread context
-9. 고급 기능: profiles, resume/fork, Codex Cloud, orchestration, MCP server, WebMCP, GitHub Action
+9. 고급 기능: profiles, resume/fork, Codex Cloud, orchestration, SDK·app-server 이전, WebMCP, GitHub Action
 10. 실전 시나리오: 개인/팀 전환, 병용 전략, 안티패턴
 11. 트러블슈팅 & 참고: 흔한 문제, 공식 리소스, 최종 점검표
 
@@ -60,3 +60,5 @@ pnpm build
 - 학습 컴포넌트: `src/components/learning/`
 - 이미지 자산: `src/assets/`, `public/images/`
 - 사이트 설정: `astro.config.mjs`
+
+콘텐츠 점검일: 2026-10-23. 공식 OpenAI 문서로 모델 퇴역, 권한·Rules, hooks 신뢰, import, SDK와 124개 퀴즈를 대조했습니다.

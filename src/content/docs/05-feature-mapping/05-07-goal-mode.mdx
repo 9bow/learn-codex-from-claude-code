@@ -13,13 +13,10 @@ estimated_minutes: 25
 references:
   - title: "Long-running work"
     url: "https://learn.chatgpt.com/docs/long-running-work"
-    accessed: "2026-08-28"
-  - title: "Codex CLI"
-    url: "https://learn.chatgpt.com/docs/codex/cli"
-    accessed: "2026-08-28"
-  - title: "Codex Feature Maturity"
-    url: "https://learn.chatgpt.com/docs/feature-maturity"
-    accessed: "2026-08-28"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -56,7 +53,7 @@ codex --version
 codex features list
 ```
 
-2026-08-28에 확인한 Codex CLI 0.148.0에서는 `goals`가 stable로 표시됩니다. 과거의 "별도 feature flag를 켜야 한다"는 안내는 현재 설치에 그대로 적용하면 안 됩니다. 팀 문서에는 특정 버전의 출력값을 고정하기보다 위 명령과 공식 Feature Maturity 문서를 확인하도록 남기는 편이 안전합니다.
+2026-10-23 공식 Config basics에서는 `goals`가 stable이며 기본값은 true입니다. 과거의 "별도 feature flag를 켜야 한다"는 안내는 현재 설치에 그대로 적용하면 안 됩니다. 팀 문서에는 특정 버전의 출력값을 고정하기보다 위 명령과 공식 Feature Maturity 문서를 확인하도록 남기는 편이 안전합니다.
 
 ## 좋은 목표의 형태
 
@@ -86,12 +83,12 @@ codex features list
 
 1. 현재 diff와 검증 결과를 요약하게 합니다.
 2. 남은 일을 검증 가능한 작은 목표로 다시 나눕니다.
-3. 변경 권한이나 외부 시스템 접근이 필요해지면 사용자 승인을 받습니다.
+3. 기존 요청이 허용하지 않은 외부 변경이나 권한이 필요하면 범위와 승인 조건을 확인합니다.
 
 ## /goal을 쓰지 않는 편이 나은 경우
 
 - 요구사항, 기술 선택, 성공 기준이 아직 불명확할 때
-- 프로덕션 데이터 삭제, 배포, 결제처럼 별도 승인과 수동 검토가 필요한 때
+- 외부 변경의 범위와 승인 조건이 아직 합의되지 않았을 때
 - 독립적인 여러 작업이 같은 파일을 동시에 바꿀 가능성이 있을 때
 - 테스트나 관찰 가능한 완료 기준이 전혀 없을 때
 

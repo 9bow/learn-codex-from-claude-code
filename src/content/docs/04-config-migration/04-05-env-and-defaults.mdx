@@ -10,192 +10,89 @@ prerequisites:
   - "config.toml 기본 구조 이해"
 estimated_minutes: 20
 references:
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-06"
-  - title: "Codex Config Advanced"
-    url: "https://developers.openai.com/codex/config-advanced"
-    accessed: "2026-05-01"
-  - title: "Codex Feature Maturity"
-    url: "https://developers.openai.com/codex/feature-maturity"
-    accessed: "2026-05-06"
+  - title: "Advanced Configuration"
+    url: "https://learn.chatgpt.com/docs/config-file/config-advanced"
+    accessed: "2026-10-23"
+  - title: "Environment variables"
+    url: "https://learn.chatgpt.com/docs/config-file/environment-variables"
+    accessed: "2026-10-23"
+  - title: "Authentication"
+    url: "https://learn.chatgpt.com/docs/auth"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
 ---
 
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
 import Quiz from '../../../components/learning/Quiz';
 
-Claude Code는 `ANTHROPIC_API_KEY` 외에 별도의 환경 변수 설정이 거의 없었습니다. Codex는 홈 디렉터리 위치, 기본 모델, 텔레메트리, 히스토리 등 다양한 동작을 환경 변수와 config.toml 설정으로 제어할 수 있습니다.
+## 환경 변수와 설정의 역할
 
-## 핵심 환경 변수
-
-### CODEX_HOME
-
-Codex가 설정 파일, 세션, 히스토리 등을 저장하는 기본 디렉터리를 변경합니다. 기본값은 `~/.codex/`입니다.
+`CODEX_HOME`은 Codex가 설정과 로컬 상태를 저장할 디렉터리를 정하며 기본값은 `~/.codex`입니다. 값을 바꿔도 기존 파일을 새 위치로 자동 이동하지 않습니다. 인증 상태와 세션도 별도 디렉터리를 사용하게 되므로 새 환경의 상태를 확인합니다.
 
 ```bash
-export CODEX_HOME="/data/codex"
+CODEX_HOME=/tmp/codex-isolated codex --help
 ```
 
-이 환경 변수를 설정하면 `config.toml`, `sessions/`, `history.jsonl`, `log/` 등 모든 파일이 해당 경로로 이동합니다. 여러 환경을 분리하거나 팀 공유 드라이브를 사용할 때 유용합니다.
+이 명령은 분리 경로를 사용하는 형태의 예시입니다. 일반 작업에서는 사용자 상태를 의도치 않게 바꾸지 않도록 현재 실행 환경을 먼저 확인합니다.
+
+## API 키 인증
+
+CLI에 API 키로 로그인할 때는 환경에 준비한 키를 stdin으로 전달합니다. 키 값을 출력하거나 설정 파일에 넣지 않습니다.
 
 ```bash
-# 프로젝트별 독립 환경 예시
-CODEX_HOME=~/.codex-work codex
-CODEX_HOME=~/.codex-personal codex
+printenv OPENAI_API_KEY | codex login --with-api-key
+codex login status
 ```
 
-### OPENAI_API_KEY
+비대화형 `exec`·`review`에는 해당 프로세스에만 `CODEX_API_KEY`를 전달할 수 있습니다. 저장소 코드가 실행되는 CI job 전체에 키를 노출하지 않습니다. 공식 Action의 proxy와 권한 분리를 우선 검토합니다.
 
-API 키 인증 시 사용합니다.
-
-```bash
-export OPENAI_API_KEY="sk-proj-..."
-```
-
-config.toml의 `[env]` 섹션에 넣어 영구 설정할 수도 있습니다.
-
-## config.toml 기본값 설정
-
-### 기본 모델
+## 기본 설정 예시
 
 ```toml
-# 글로벌 기본 모델
-model = "gpt-5.4"
-
-# 추론 강도 (low / medium / high)
-model_reasoning_effort = "medium"
-```
-
-CLI 실행 시 `-m` 플래그로 일시적으로 오버라이드할 수 있습니다.
-
-```bash
-codex -m gpt-5.4-mini "빠른 작업"
-codex -m gpt-5.6-sol "현재 계정에서 선택 가능한 모델 사용"
-```
-
-### 텔레메트리
-
-Codex는 사용 데이터를 OpenAI에 전송할 수 있습니다. 비활성화하려면:
-
-```toml
-telemetry = false
-```
-
-또는 환경 변수로:
-
-```bash
-export CODEX_DISABLE_TELEMETRY=1
-```
-
-## 히스토리 설정
-
-Codex는 대화 히스토리를 `~/.codex/history.jsonl`에 저장합니다.
-
-```toml
-[history]
-# 저장 정책: "save-all" | "none"
-persistence = "save-all"
-
-# 최대 저장 크기 (바이트)
-max_bytes = 104857600  # 100 MiB
-```
-
-| persistence 값 | 동작 |
-|----------------|------|
-| `"save-all"` | 모든 세션 히스토리 저장 (기본값) |
-| `"none"` | 히스토리 저장 안 함 (보안 환경) |
-
-`max_bytes`를 초과하면 오래된 항목부터 자동으로 정리됩니다.
-
-:::tip[히스토리 검색]
-CLI에서 `Ctrl+R`로 이전 세션 히스토리를 검색할 수 있습니다. `persistence = "save-all"`이어야 합니다.
-:::
-
-## 웹 검색 기본값
-
-```toml
-# "cached" (기본) | "live" | "disabled"
-web_search = "cached"
-```
-
-- `cached`: 사전 인덱싱된 결과 사용, 프롬프트 인젝션 위험 감소
-- `live`: 실시간 웹 검색 (`--search` 플래그와 동일)
-- `disabled`: 웹 검색 비활성화
-
-## 멀티 에이전트 기본값
-
-```toml
-[features]
-multi_agent = true  # 기본값
-
-[agents]
-max_threads = 6
-max_depth = 1
-job_max_runtime_seconds = 1800  # 30분
-```
-
-## Under-development 기능 경고 숨기기
-
-Codex에서 under-development feature flag를 켜면 시작 시 경고가 표시될 수 있습니다. 예를 들어 v0.128.0의 `/goal` 기능은 `[features] goals = true`로 켜지만, 공식 feature registry 기준 `Stage::UnderDevelopment`이며 기본값은 `false`입니다.
-
-이 경고를 숨기려면 최상위 config에 다음을 추가합니다.
-
-```toml
-# ~/.codex/config.toml
-suppress_unstable_features_warning = true
-
-[features]
-goals = true
-```
-
-:::caution[주의]
-`suppress_unstable_features_warning`은 기능을 안정화하거나 활성화하지 않습니다. under-development 기능이 켜져 있을 때 표시되는 경고만 숨깁니다. 또한 `[features]` 안에 넣는 키가 아니므로, 위 예시처럼 `[features]` 섹션보다 먼저 작성하세요.
-:::
-
-## 전체 config.toml 예시
-
-```toml
-# ~/.codex/config.toml — 권장 기본 설정
-
-model = "gpt-5.4"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 web_search = "cached"
-telemetry = false
-file_opener = "vscode"
-suppress_unstable_features_warning = true
 
-[env]
-OPENAI_API_KEY = "sk-proj-..."
+[analytics]
+enabled = false
+
+[shell_environment_policy]
+ignore_default_excludes = false
+
+[shell_environment_policy.filters]
+"PATH" = "include"
+"HOME" = "include"
+"NODE_ENV" = "include"
+
+[shell_environment_policy.set]
 NODE_ENV = "development"
 
 [history]
 persistence = "save-all"
 max_bytes = 104857600
 
-[features]
-multi_agent = true
-
 [agents]
-max_threads = 6
-max_depth = 1
-job_max_runtime_seconds = 1800
+enabled = true
+max_concurrent_threads_per_session = 4
 ```
 
-<ConceptCard title="config.toml 우선순위">
-설정값 적용 우선순위는 다음과 같습니다 (낮음 → 높음):
-글로벌 `~/.codex/config.toml` → 프로젝트 `.codex/config.toml` → CLI 플래그 → 환경 변수.
-환경 변수가 가장 높은 우선순위를 가집니다.
-</ConceptCard>
+환경 변수 허용 목록은 실행할 도구에 필요한 항목으로 조정합니다. 기본 `ignore_default_excludes = true`는 KEY·SECRET·TOKEN 이름의 자동 제외를 건너뛰므로, 비밀값 필터링을 원하면 위처럼 `false`를 명시합니다.
 
-## 핵심 정리
+## Analytics와 이력
 
-- `CODEX_HOME` 환경 변수로 Codex 홈 디렉터리를 변경할 수 있습니다 (기본: `~/.codex/`)
-- `model`과 `model_reasoning_effort`로 기본 모델과 추론 강도를 설정합니다
-- `telemetry = false`로 사용 데이터 전송을 비활성화할 수 있습니다
-- `history.persistence = "save-all"`과 `history.max_bytes`로 히스토리 저장 방식을 제어합니다
-- `suppress_unstable_features_warning = true`는 under-development feature 경고만 숨깁니다
-- 설정 우선순위는 글로벌 config.toml → 프로젝트 config.toml → CLI 플래그 → 환경 변수 순입니다
+`[analytics] enabled = false`는 CLI 분석·metric 수집을 끕니다. `telemetry = false`나 `CODEX_DISABLE_TELEMETRY`를 현재 공개 설정처럼 쓰지 않습니다. OTel export, 사용자 피드백, 제품 데이터 보존은 각각 별도 정책입니다. 이 한 설정이 모든 서버 측 데이터 처리를 중지하지 않습니다.
+
+`history.persistence`와 `history.max_bytes`는 로컬 이력 설정입니다. `none`만으로 대화 rollout과 로그 전체의 저장이 중단된다고 단정하지 않습니다. 비대화형 대화 rollout을 보관하지 않으려면 `codex exec --ephemeral`을 사용합니다.
+
+## 웹 검색과 기능 성숙도
+
+현재 `web_search` 값은 `cached`, `indexed`, `live`, `disabled`입니다. `indexed`는 검색 인덱스로 외부 접근을 제한하며 `disabled`는 검색 도구를 끕니다. 셸·MCP·앱의 네트워크는 별도 정책입니다.
+
+현재 hooks·goals·multi-agent는 기본 활성화된 stable 기능입니다. Memories는 기본 비활성화된 experimental 기능입니다. `suppress_unstable_features_warning`은 경고 표시만 제어하고 기능을 안정화하지 않습니다.
+
+설정 우선순위는 CLI, 프로젝트, 선택 profile, 사용자, cloud-managed 기본값, 시스템, 제품 기본값 순입니다. 환경 변수가 모든 설정을 덮는 보편적인 최상위 계층이라는 설명은 맞지 않습니다.
 
 <Quiz client:load section="04" />

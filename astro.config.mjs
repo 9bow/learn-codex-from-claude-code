@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://9bow.github.io',
   base: '/learn-codex-from-claude-code',
+  markdown: { gfm: true },
   integrations: [
     starlight({
       head: [

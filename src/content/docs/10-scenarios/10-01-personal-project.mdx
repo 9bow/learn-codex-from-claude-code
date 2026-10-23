@@ -11,12 +11,15 @@ prerequisites:
   - "config.toml 기본 구조 이해 (04-config-migration 섹션 참고)"
 estimated_minutes: 30
 references:
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-01"
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
+  - title: "Import from another agent"
+    url: "https://learn.chatgpt.com/docs/import"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "AGENTS.md"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -57,7 +60,7 @@ codex login status
 # Logged in as: your@email.com
 ```
 
-미설치 상태라면 [03-install](/learn-codex-from-claude-code/03-install/) 섹션을 먼저 완료하세요.
+미설치 상태라면 [03-install](/learn-codex-from-claude-code/03-install/03-01-cli-install/) 섹션을 먼저 완료하세요.
 
 ## 2단계: AGENTS.md 작성
 
@@ -155,20 +158,10 @@ codex
 codex "현재 코드에서 TypeScript 오류를 모두 찾아 수정해 줘"
 ```
 
-처음 실행 시 **project trust** 프롬프트가 나타납니다. `y` 를 입력하면 프로젝트 `.codex/config.toml`과 `AGENTS.md`가 로드됩니다.
+프로젝트 설정을 검토한 뒤 실제 제품의 project trust 흐름에서 신뢰 여부를 선택합니다. 신뢰한 프로젝트의 `.codex/` 설정·hooks·Rules가 로드되는지 `/debug-config`로 확인합니다. 지침 파일은 별도의 탐색 규칙을 따릅니다.
 
-```
-This project contains a .codex/config.toml file.
-Do you want to trust and load it? [y/N]
-```
-
-<ConceptCard title="base path 자동 감지">
-`config.toml`에 `base_path`를 별도로 설정하지 않으면 Codex가 `git rev-parse --show-toplevel` 로 자동 감지합니다. 모노레포처럼 특정 하위 디렉토리를 루트로 지정해야 할 때는 명시적으로 설정합니다.
-
-```toml
-# .codex/config.toml
-base_path = "./packages/my-app"
-```
+<ConceptCard title="작업 디렉터리 선택">
+`base_path`는 현재 Codex 설정 키가 아닙니다. 작업 디렉터리는 `codex --cd ./packages/my-app` 또는 해당 디렉터리에서 Codex를 실행해 선택합니다. 지침·설정 탐색의 프로젝트 경계는 `project_root_markers`와 현재 저장소 상태를 확인합니다.
 </ConceptCard>
 
 ## 핵심 정리
@@ -176,5 +169,5 @@ base_path = "./packages/my-app"
 - Day 1 마이그레이션은 **설치 확인 → AGENTS.md → config.toml → 첫 실행** 순서로 진행합니다
 - `CLAUDE.md`를 직접 복사할 때는 Claude 전용 슬래시 커맨드, 모델명, hooks 문법을 반드시 수정하세요
 - `project_doc_fallback_filenames = ["CLAUDE.md"]` 로 두 도구를 병행하는 동안 임시 폴백을 설정할 수 있습니다
-- 첫 실행 시 **project trust** 프롬프트에 `y` 를 입력해야 프로젝트 설정이 로드됩니다
-- `base_path`는 git 루트를 자동 감지하며, 모노레포 환경에서만 수동 지정이 필요합니다
+- 프로젝트 내용을 검토한 뒤 신뢰 여부를 선택하고 실제 설정 로드를 확인합니다
+- 작업 디렉터리는 `--cd`로 정하고 `/status`와 `/pwd`에서 확인합니다

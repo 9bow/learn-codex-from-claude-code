@@ -10,213 +10,74 @@ prerequisites:
   - "Claude Code hooks 설정 경험"
 estimated_minutes: 25
 references:
-  - title: "Codex Hooks"
-    url: "https://developers.openai.com/codex/hooks"
-    accessed: "2026-05-01"
-  - title: "Codex Config Advanced"
-    url: "https://developers.openai.com/codex/config-advanced"
-    accessed: "2026-05-01"
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
+  - title: "Hooks"
+    url: "https://learn.chatgpt.com/docs/hooks"
+    accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-23"
 ---
 
-import Compare from '../../../components/learning/Compare.astro';
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
+## 현재 활성화와 신뢰 조건
 
-## Claude Code의 Hooks 체계
+Codex hooks는 lifecycle event에 맞춰 스크립트나 MCP 도구를 실행합니다. 현재 `features.hooks`는 기본 `true`인 stable 기능이며, `codex_hooks`는 이전 이름의 호환 별칭입니다. 별도 게이트를 켜는 것보다 hook 정의의 신뢰 상태가 중요한 점검 대상입니다.
 
-Claude Code는 `~/.claude/settings.json` 또는 `.claude/settings.json` 의 `hooks` 키에 훅을 정의합니다. 지원 이벤트는 다음과 같습니다.
+프로젝트 `.codex/`의 hooks는 신뢰한 프로젝트에서 로드됩니다. 일반 사용자·프로젝트·플러그인 hook은 정의를 검토하고 신뢰해야 실행됩니다. 정의를 바꾸면 해시가 달라져 다시 검토해야 합니다. CLI의 `/hooks`로 출처와 신뢰 상태를 확인합니다.
 
-| 이벤트 | 발생 시점 |
-|--------|-----------|
-| `PreToolUse` | 도구 실행 직전 |
-| `PostToolUse` | 도구 실행 완료 후 |
-| `PostToolUseFailure` | 도구 실행 실패 후 |
-| `Stop` | 세션 종료 시 |
-| `SessionStart` | 세션 시작 시 |
-| `SessionEnd` | 세션 종료 시 |
-| `UserPromptSubmit` | 사용자 프롬프트 제출 시 |
-| `PermissionRequest` | 권한 요청 시 |
+## 설정 위치
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/validate.py"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "prettier --write $TOOL_OUTPUT_FILE"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-## Codex의 Hooks 체계
-
-:::caution[기능 플래그 필요]
-OpenAI 공식 Hooks 문서는 Codex hooks가 `config.toml`의 `features.codex_hooks = true` 플래그 뒤에 있다고 설명합니다. hooks를 이전할 때는 먼저 이 플래그를 켜고, 이벤트·스키마는 공식 Hooks 문서에서 확인하세요.
-:::
-
-Hooks는 `~/.codex/hooks.json` 파일이나 `config.toml` 의 `[hooks]` 인라인 섹션으로 정의합니다.
+활성 설정 계층 옆의 `hooks.json` 또는 `config.toml`의 `[hooks]`를 사용합니다. 같은 계층에 둘 다 작성하면 병합되어 중복 실행될 수 있으므로 하나를 선택합니다.
 
 ```toml
-# ~/.codex/config.toml
-[features]
-codex_hooks = true
-
+# .codex/config.toml
 [[hooks.PreToolUse]]
 matcher = "^Bash$"
 
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = "/usr/bin/python3 .codex/hooks/policy.py"
+command = "python3 .codex/hooks/policy.py"
 timeout = 30
-statusMessage = "Bash 명령 정책 검사 중"
+statusMessage = "Reviewing shell command"
 ```
 
-또는 별도 `~/.codex/hooks.json` 파일로 분리할 수 있습니다.
+이 예제는 `.codex/hooks/policy.py`를 직접 작성했다는 전제입니다. 실행 위치와 Python 경로는 실제 환경에 맞춥니다. `PreToolUse` 입력은 stdin의 JSON으로 전달되며 셸 도구는 `tool_name = "Bash"`, 명령은 `tool_input.command`로 확인합니다.
+
+## 명시적 거부 응답
+
+정책 스크립트가 지원되는 도구 호출을 거부하려면 stdout으로 아래 형태의 JSON을 반환합니다. 이는 응답 형식 예시이며 모든 명령에 무조건 적용할 완성 정책이 아닙니다.
 
 ```json
 {
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "^Bash$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/usr/bin/python3 .codex/hooks/policy.py",
-            "timeout": 30,
-            "statusMessage": "Bash 명령 정책 검사 중"
-          }
-        ]
-      }
-    ]
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "This command is outside the assigned scope"
   }
 }
 ```
 
-## 변환 예시
+Claude hook의 `Write` matcher나 `$FILE`, `$TOOL_OUTPUT_FILE` 변수를 그대로 복사하지 않습니다. Codex 파일 편집 도구는 `apply_patch`처럼 다른 이름과 JSON 입력을 사용합니다. 각 도구의 실제 payload를 먼저 기록하고 변환합니다.
 
-<Compare>
-  <Fragment slot="left">
-  **`.claude/settings.json` (Claude Code)**
-  ```json
-  {
-    "hooks": {
-      "PostToolUse": [
-        {
-          "matcher": "Write",
-          "hooks": [
-            {
-              "type": "command",
-              "command": "prettier --write $FILE"
-            }
-          ]
-        }
-      ],
-      "Stop": [
-        {
-          "hooks": [
-            {
-              "type": "command",
-              "command": "node scripts/audit.js"
-            }
-          ]
-        }
-      ]
-    }
-  }
-  ```
+## 이벤트 매핑
 
-  </Fragment>
-  <Fragment slot="right">
-  **`.codex/config.toml` (Codex)**
-  ```toml
-  [features]
-  codex_hooks = true
+| 이벤트 | Codex에서 확인할 동작 |
+| --- | --- |
+| `PreToolUse` | 실행 전 관찰·지원 도구 차단·입력 수정 |
+| `PermissionRequest` | 승인 요청에 대한 허용·거부 |
+| `PostToolUse` | 실행 결과 관찰. 완료된 변경을 되돌리지는 않음 |
+| `SessionStart`, `SubagentStart` | 세션·자식 시작 |
+| `SessionEnd` | 주 스레드 종료. 자식에는 실행되지 않음 |
+| `Stop`, `SubagentStop` | 턴·자식 작업 종료 |
+| `PreCompact`, `PostCompact` | 컨텍스트 압축 전후 |
+| `UserPromptSubmit`, `Interrupt` | 프롬프트 제출·진행 중 중단 |
 
-  [[hooks.PostToolUse]]
-  matcher = "^Write$"
+Claude Code의 `PostToolUseFailure`에 직접 대응하는 Codex 이벤트는 공식 목록에 없습니다. Claude Code의 `Stop`도 세션 자체 종료와 구분합니다.
 
-  [[hooks.PostToolUse.hooks]]
-  type = "command"
-  command = "prettier --write $FILE"
-  timeout = 10
+## 검증 절차
 
-  [[hooks.Stop]]
+1. 프로젝트 신뢰와 `/hooks`의 정의별 신뢰 상태를 확인합니다.
+2. 실제 입력 JSON과 이벤트·matcher가 일치하는지 확인합니다.
+3. 허용·거부·오류·timeout 사례를 각각 시험합니다.
+4. sandbox와 Rules를 유지한 채 전체 흐름을 다시 실행합니다.
 
-  [[hooks.Stop.hooks]]
-  type = "command"
-  command = "node scripts/audit.js"
-  timeout = 30
-  ```
-
-  </Fragment>
-</Compare>
-
-## 이벤트 차이
-
-Claude Code와 Codex 모두 여러 lifecycle event를 지원하지만, 이벤트 이름과 세부 입출력 스키마가 완전히 같지는 않습니다.
-
-| 이벤트 | Claude Code | Codex |
-|--------|-------------|-------|
-| `PreToolUse` | 지원 | 지원 |
-| `PostToolUse` | 지원 | 지원 |
-| `PostToolUseFailure` | 지원 | 미지원 |
-| `SessionStart` | 지원 | 지원 |
-| `SessionEnd` | 지원 | 직접 대응 없음 |
-| `Stop` | 지원 | 지원 |
-| `UserPromptSubmit` | 지원 | 지원 |
-| `PermissionRequest` | 지원 | 지원 |
-
-:::note[참고]
-Codex hooks의 matcher, 입력 JSON, 출력 JSON은 이벤트별로 다릅니다. 특히 `PreToolUse`는 일부 shell 호출을 아직 모두 가로채지 못하므로, 보안 경계로만 의존하지 말고 sandbox와 approval policy를 함께 사용하세요.
-:::
-
-## 활성화 방법
-
-`config.toml`에 feature flag를 추가한 뒤 `hooks.json` 또는 인라인 `[hooks]` 설정을 작성합니다.
-
-```toml
-[features]
-codex_hooks = true
-```
-
-## 프로젝트 신뢰(trust) 요건
-
-Codex는 프로젝트 `.codex/` 폴더의 hooks 설정이 **신뢰된(trusted) 프로젝트** 에서만 로드됩니다. 처음 `codex` 를 실행할 때 프로젝트 신뢰 여부를 확인하는 프롬프트가 나타납니다.
-
-<ConceptCard title="변환 시 고려사항">
-Claude Code hooks에서 Codex로 이전할 때 주의할 점이 있습니다.
-
-1. **기능 플래그 확인**: `features.codex_hooks = true` 를 먼저 설정하세요.
-2. **matcher 정규식**: Codex는 `matcher` 에 정규식(`^Bash$`)을 사용합니다. Claude Code의 단순 문자열 매처와 다를 수 있습니다.
-3. **timeout 필드**: Codex hooks에는 `timeout` 필드를 명시하는 것이 권장됩니다.
-4. **환경 변수**: 훅 스크립트에서 사용하는 환경 변수 이름이 다를 수 있으므로 확인이 필요합니다.
-</ConceptCard>
-
-## 핵심 정리
-
-- Codex hooks는 `features.codex_hooks = true` 플래그를 켜야 사용할 수 있습니다
-- 훅 정의는 `config.toml` 의 `[hooks]` 섹션 또는 별도 `hooks.json` 파일로 작성합니다
-- Codex는 `PreToolUse`, `PermissionRequest`, `PostToolUse`, `SessionStart`, `UserPromptSubmit`, `Stop` 등을 지원합니다
-- `matcher` 는 정규식 형식으로 작성하며, `timeout` 필드를 함께 명시하는 것이 권장됩니다
-- 프로젝트 `.codex/` 의 훅은 신뢰된 프로젝트에서만 로드되므로, 신뢰 설정을 먼저 확인하세요
+hook 오류·timeout·잘못된 응답이 모든 도구를 자동 차단한다고 가정하지 않습니다. 여러 matching hook은 병렬 실행될 수 있으므로 순서에 의존하는 정책도 피합니다.

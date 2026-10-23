@@ -11,113 +11,55 @@ prerequisites:
   - "Codex config.toml 기본 이해"
 estimated_minutes: 25
 references:
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-01"
-  - title: "Codex Models"
-    url: "https://developers.openai.com/codex/models"
-    accessed: "2026-05-01"
+  - title: "Models"
+    url: "https://learn.chatgpt.com/docs/models"
+    accessed: "2026-10-23"
+  - title: "Pricing"
+    url: "https://learn.chatgpt.com/docs/pricing"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-23"
 ---
 
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
-import Compare from '../../../components/learning/Compare.astro';
+## 같은 작업으로 비교한다
 
-## 왜 병용하는가
+Claude Code와 Codex의 역할은 모델 이름만으로 고정하지 않습니다. 같은 버그 재현·리뷰·테스트 작업을 실행하고 정확성, 완료 시간, 사용량, 도구 접근, 결과 검토 비용으로 비교합니다.
 
-Claude Code와 Codex는 각각 다른 강점이 있습니다. 한 도구로 완전히 전환하는 대신, 작업 성격에 따라 두 도구를 골라 쓰면 비용 효율과 성능을 동시에 높일 수 있습니다.
+퇴역한 `gpt-5.3-codex-spark`나 ChatGPT 로그인에서 퇴역한 GPT-5.4·GPT-5.5를 현재 기본값으로 추천하지 않습니다. 현재 모델은 계정의 선택기와 공식 가용성을 기준으로 정합니다.
 
-| 작업 유형 | 추천 도구 | 이유 |
-|---------|---------|------|
-| 심층 아키텍처 분석 | Claude (`claude-opus-4-6`) | 긴 추론 컨텍스트, 최고 품질 분석 |
-| 빠른 코드 반복 | Codex (`gpt-5.3-codex-spark`) | 즉각적 반복, ChatGPT Pro 플랜 |
-| 보안 취약점 리뷰 | Claude (`claude-opus-4-6`) | 깊은 추론 능력 |
-| 대량 파일 리팩터링 | Codex (`gpt-5.4`) | 멀티 에이전트 병렬 처리 |
-| 대화형 페어 프로그래밍 | Codex (`gpt-5.3-codex`) | 코딩 특화 모델 |
-| 문서 작성 및 설명 | Claude (`claude-sonnet-4-6`) | 자연스러운 한국어 |
+## 공통 지침 재사용
 
-## 지침 파일 공유 전략
-
-두 도구가 같은 지침 파일을 사용하게 하는 방법이 두 가지 있습니다.
-
-### 방법 1: project_doc_fallback_filenames 활용
-
-Codex `config.toml`에 `CLAUDE.md`를 폴백으로 등록합니다. `AGENTS.md`가 없으면 자동으로 `CLAUDE.md`를 읽습니다.
+Codex에 `AGENTS.md`가 없을 때 기존 `CLAUDE.md`를 fallback으로 읽게 할 수 있습니다.
 
 ```toml
-# .codex/config.toml
-project_doc_fallback_filenames = ["CLAUDE.md", ".agents.md"]
+project_doc_fallback_filenames = ["CLAUDE.md"]
 ```
 
-이 방식은 기존 `CLAUDE.md`를 그대로 유지하면서 Codex를 도입할 때 전환 비용을 최소화합니다.
+Fallback은 같은 디렉터리에 `AGENTS.override.md`나 `AGENTS.md`가 없을 때 선택됩니다. 두 파일을 항상 함께 읽는 기능은 아닙니다.
 
-### 방법 2: 심볼릭 링크로 단일 파일 관리
-
-`AGENTS.md` → `CLAUDE.md` 심볼릭 링크를 만들면 한 파일만 편집해도 두 도구에 동시 반영됩니다.
+또는 저장소 내부의 같은 파일을 symlink로 공유할 수 있습니다. 팀 운영체제와 링크 정책을 확인하고 두 방향을 동시에 만들지 않습니다.
 
 ```bash
-# CLAUDE.md를 원본으로, AGENTS.md를 심볼릭 링크로
+# CLAUDE.md가 원본일 때 한 방향만 사용
 ln -s CLAUDE.md AGENTS.md
-
-# 또는 반대로 AGENTS.md를 원본으로
-ln -s AGENTS.md CLAUDE.md
 ```
 
-:::caution[심볼릭 링크 주의]
-심볼릭 링크를 git에 커밋하면 팀원 환경에 따라 동작이 다를 수 있습니다. `AGENTS.md`와 `CLAUDE.md`의 문법 차이(Claude Code 전용 지시어 등)가 있다면 폴백 방식이 더 안전합니다.
-:::
+도구 전용 지침이 많으면 각 지침 파일에 필요한 공통 문서를 읽도록 적습니다. `.codex/AGENTS.md`가 루트 작업에서 자동으로 추가 로드된다고 가정하지 않습니다. Codex 지침 탐색은 프로젝트 루트에서 현재 디렉터리까지의 경로를 따릅니다.
 
-### 방법 3: 공통 파일 + 도구별 보완 파일
+## 병렬 파일 작업
 
-공통 지침은 하나의 파일에 두고, 도구별 추가 지침만 각각 파일에 작성합니다.
+설정 디렉터리가 다르다고 같은 checkout에서 충돌 없이 구현할 수 있는 것은 아닙니다. 두 도구가 파일을 바꾸면 담당 파일을 나누거나 worktree를 분리합니다. 대화 fork도 파일 checkout을 자동 분리하지 않습니다.
 
-```
-project/
-├── AGENTS.md           # 공통 지침 (Codex 기본 로드)
-├── CLAUDE.md           # Claude Code 기본 로드 (공통 + Claude 특화)
-└── .codex/
-    └── AGENTS.md       # Codex 특화 추가 지침
-```
+## 사용량과 인증
 
-`CLAUDE.md` 내용:
-```markdown
-<!-- AGENTS.md 내용 포함 참조 -->
-[AGENTS.md와 동일한 공통 내용]
+구독 포함량과 API 종량제를 구분합니다. 특정 플랜 조합이 항상 저렴하거나 한 달 비용 상한을 보장한다고 쓰지 않습니다. 실제 반복 작업의 사용량을 측정하고 [Codex pricing](https://learn.chatgpt.com/docs/pricing)과 각 서비스의 현재 청구 화면을 확인합니다.
 
-## Claude Code 전용
-- /effort high 명령으로 심층 분석 시작
-- claude-opus-4-6 모델 사용 권장
-```
+API 키는 CI·프로젝트별 사용량 관리에, ChatGPT 로그인은 해당 workspace의 제품 기능에 맞춰 선택합니다. GPT-5.5의 2026-10-14 퇴역은 ChatGPT 로그인 Codex에 적용되며 API 키 세션에는 적용되지 않습니다.
 
-## 비용 관점 분담
+## 통합 호출
 
-두 도구의 요금제를 비교하면 최적 분담 전략이 보입니다.
-
-| 플랜 | 도구 | 비용 | 적합한 작업 |
-|------|------|------|------------|
-| Claude Pro | Claude Code | $20/mo | 일반 코딩, 문서 |
-| Claude Max | Claude Code | $200/mo | 헤비 사용, 대형 프로젝트 |
-| OpenAI Pro | Codex | $100/mo | Codex Spark 접근, 빠른 반복 |
-| OpenAI Pro | Codex | $200/mo | Plus의 20배 사용량 |
-| API Key | Codex CLI | 토큰 종량제 | CI/자동화 |
-
-<ConceptCard title="실용적인 병용 설정 예시">
-Claude Pro($20) + OpenAI API Key(종량제) 조합이 개인 개발자에게 실용적입니다.
-
-- **Claude Code**: 복잡한 설계 논의, 긴 코드 리뷰, 문서 작성
-- **Codex CLI(API Key)**: CI 자동화, 반복적인 리팩터링, 대량 파일 처리
-
-월 API 사용량이 $20 미만이면 두 도구 합산 비용이 $40 이하로 유지됩니다.
-</ConceptCard>
-
-## MCP를 통한 통합 워크플로
-
-`codex mcp-server`를 활용하면 Claude Code에서 Codex를 직접 호출하는 통합 워크플로를 구성할 수 있습니다. [09-05](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/) 챕터를 참고하세요.
-
-## 핵심 정리
-
-- 두 도구의 강점을 분담하면 비용 효율과 성능을 동시에 높일 수 있습니다
-- `project_doc_fallback_filenames = ["CLAUDE.md"]` 로 기존 파일을 Codex 폴백으로 활용할 수 있습니다
-- 심볼릭 링크로 단일 파일을 두 도구가 공유하는 방법도 있지만, 도구별 문법 차이 주의가 필요합니다
-- **심층 분석은 Claude Opus**, **빠른 반복은 Codex Spark** 같은 역할 분담이 효과적입니다
-- Claude Pro + OpenAI API Key 조합이 개인 개발자에게 비용 효율적인 시작점입니다
-- `codex mcp-server`로 Claude Code 안에서 Codex를 직접 호출하는 통합도 가능합니다
+Codex 자체의 `mcp-server`는 제거되었습니다. 다른 에이전트가 Codex 작업을 조율해야 하면 SDK·`codex exec`·app-server 중 목적에 맞는 경로를 새로 구성합니다. [09-05 이전 안내](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/)에서 프로토콜 차이를 확인합니다.

@@ -10,147 +10,74 @@ prerequisites:
   - "Claude Code settings.json 사용 경험"
 estimated_minutes: 30
 references:
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
-  - title: "Codex CLI Reference"
-    url: "https://developers.openai.com/codex/cli/reference"
-    accessed: "2026-05-01"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "Advanced Configuration"
+    url: "https://learn.chatgpt.com/docs/config-file/config-advanced"
+    accessed: "2026-10-23"
 ---
 
-import Compare from '../../../components/learning/Compare.astro';
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
+## 파일 위치와 적용 순서
 
-Claude Code는 `~/.claude/settings.json`을 사용했습니다. Codex는 같은 역할을 `~/.codex/config.toml`이 담당합니다. 포맷이 JSON에서 TOML로 바뀌었고, 일부 키 이름도 달라졌습니다.
+Claude Code의 JSON 설정은 Codex의 TOML 설정으로 옮깁니다. 사용자 기본값은 `~/.codex/config.toml`, 신뢰한 프로젝트의 공통 설정은 `.codex/config.toml`에 둡니다.
 
-## 파일 위치 비교
+현재 우선순위는 높은 순서로 CLI 플래그·`-c`, 프로젝트 설정, 선택한 profile 파일, 사용자 설정, cloud-managed 기본값, 시스템 설정, 제품 기본값입니다. 관리 요구사항은 이 기본값들과 별도로 동작을 제한합니다.
 
-<Compare>
-  <Fragment slot="left">
-  - 글로벌: `~/.claude/settings.json`
-  - 프로젝트: `.claude/settings.json`
-  - 로컬(git 제외): `.claude/settings.local.json`
+## 키를 기능별로 이전한다
 
-  </Fragment>
-  <Fragment slot="right">
-  - 글로벌: `~/.codex/config.toml`
-  - 프로젝트: `.codex/config.toml` (trusted 시 로드)
-  - 로컬 오버라이드: 별도 파일 없음, 프로파일 활용
+| 기존 기능 | Codex 설정 |
+| --- | --- |
+| 기본 모델 | `model` |
+| 추론 수준 | `model_reasoning_effort` |
+| 명령 승인 | `approval_policy` |
+| 명령의 파일·네트워크 범위 | `sandbox_mode` 또는 permission profile |
+| 하위 프로세스 환경 | `[shell_environment_policy]`와 `.set`·`.filters` |
+| MCP 서버 | `[mcp_servers.<id>]` |
+| 입력 이력 | `[history]` |
 
-  </Fragment>
-</Compare>
-
-## 주요 키 매핑 표
-
-| 항목 | settings.json (Claude) | config.toml (Codex) |
-|------|------------------------|---------------------|
-| 기본 모델 | `"model": "claude-sonnet-4-6"` | `model = "gpt-5.4"` |
-| 추론 강도 | (effort 슬래시 커맨드) | `model_reasoning_effort = "medium"` |
-| 환경 변수 | `"env": {"KEY": "value"}` | `[env]` 섹션 |
-| 승인 정책 | `"permissions"` 블록 | `approval_policy = "on-request"` |
-| 샌드박스 | (없음, hooks로 제한) | `sandbox_mode = "workspace-write"` |
-| MCP 서버 | `mcpServers` (`~/.claude.json`) | `[mcp_servers.<id>]` (config.toml 내) |
-| 히스토리 저장 | 자동 | `history.persistence = "save-all"` |
-
-## 변환 예시
-
-### Claude Code settings.json (기존)
-
-```json
-{
-  "model": "claude-sonnet-4-6",
-  "env": {
-    "NODE_ENV": "development",
-    "ANTHROPIC_API_KEY": "sk-ant-..."
-  },
-  "permissions": {
-    "allow": ["Bash(npm run *)", "Read(./src/**)"],
-    "deny": ["Bash(curl *)"]
-  }
-}
-```
-
-### Codex config.toml (변환 후)
+Claude Code도 Bash sandbox를 제공하므로 sandbox를 "없음"으로 대응시키지 않습니다. `env`를 그대로 `[env]`로 바꾸는 것도 현재 Codex 설정 문법이 아닙니다.
 
 ```toml
-model = "gpt-5.4"
+# 사용자 config.toml 예시
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 
-[env]
+[shell_environment_policy.set]
 NODE_ENV = "development"
-OPENAI_API_KEY = "sk-proj-..."
 
 [history]
 persistence = "save-all"
-max_bytes = 104857600  # 100 MiB
+max_bytes = 104857600
 ```
 
-:::note[permissions → approval_policy + sandbox_mode]
-Claude Code의 `permissions` 블록은 Codex에서 `approval_policy`(승인 정책)와 `sandbox_mode`(샌드박스 수준)로 나뉩니다. 세부 규칙 매핑은 [04-03 챕터](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)에서 다룹니다.
-:::
+모델은 현재 계정에 허용된 값으로 선택합니다. API 키는 위 파일에 넣지 않고 로그인 흐름·비밀값 저장소로 관리합니다. `NODE_ENV`는 Codex 자체가 아닌 실행할 프로그램에 전달하는 값입니다.
 
-## TOML 문법 기초
+## TOML 문법
 
-JSON에 익숙하다면 TOML의 주요 차이를 확인하세요.
+문자열은 따옴표로 감싸며 숫자와 boolean은 그대로 씁니다. `[table]` 이후 키는 다음 테이블까지 그 테이블에 속합니다. 최상위 키는 테이블 선언보다 먼저 배치합니다.
 
 ```toml
-# 주석은 # 사용 (JSON은 주석 불가)
+model_reasoning_effort = "medium"
 
-# 문자열
-model = "gpt-5.4"
-
-# 불리언
-features.multi_agent = true
-
-# 정수
-agents.max_threads = 6
-
-# 섹션 헤더 (JSON의 중첩 객체)
-[env]
-KEY = "value"
-
-# 배열 (인라인)
-tags = ["dev", "local"]
-
-# 배열 of 테이블
-[[hooks.PreToolUse]]
-matcher = "^Bash$"
-```
-
-<ConceptCard title="TOML vs JSON 선택 이유">
-TOML은 주석을 지원하고 계층 구조가 명확하여 설정 파일에 적합합니다. Codex가 TOML을 채택한 것은 Rust 생태계의 관행(Cargo.toml 등)과도 맞닿아 있습니다.
-</ConceptCard>
-
-## MCP 서버 설정 이전
-
-Claude Code는 `~/.claude.json`의 `mcpServers` 키를 사용했습니다.
-
-```json
-{
-  "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
-    }
-  }
-}
-```
-
-Codex는 `config.toml` 안에 직접 정의합니다.
-
-```toml
-[mcp_servers.filesystem]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+[agents]
 enabled = true
+max_concurrent_threads_per_session = 4
+
+[[skills.config]]
+path = "/absolute/path/to/skill/SKILL.md"
+enabled = false
 ```
 
-## 핵심 정리
+`[mcp_servers.<id>]`는 단일 테이블이며 `[[mcp_servers.<id>]]` 배열이 아닙니다. profile도 `[profiles.<name>]` 안에 쓰지 않고 별도 `<name>.config.toml` 파일로 작성합니다.
 
-- Claude Code의 `settings.json`은 Codex의 `config.toml`로 대응됩니다
-- 포맷이 JSON에서 TOML로 변경되어 주석 작성이 가능해졌습니다
-- `model`, `env` 키는 거의 동일하게 이전할 수 있으며 `permissions`는 `approval_policy` + `sandbox_mode`로 분리됩니다
-- MCP 서버 정의가 별도 파일에서 `config.toml` 내부로 통합되었습니다
-- `history.persistence`, `history.max_bytes`로 히스토리 저장 방식을 제어할 수 있습니다
+## MCP와 신뢰
+
+```toml
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+```
+
+프로젝트 설정에는 팀이 공유할 값만 둡니다. 인증·provider·profile 선택처럼 프로젝트 계층에서 허용되지 않는 키는 사용자 설정을 따릅니다. `/debug-config`와 `/status`로 실제 적용 계층을 확인합니다.

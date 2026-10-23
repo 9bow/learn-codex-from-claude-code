@@ -10,18 +10,21 @@ prerequisites:
   - "이 가이드의 이전 섹션들을 순서대로 완료"
 estimated_minutes: 20
 references:
-  - title: "Codex Best Practices"
-    url: "https://developers.openai.com/codex/learn/best-practices"
-    accessed: "2026-05-01"
-  - title: "Codex Prompting"
-    url: "https://developers.openai.com/codex/prompting"
-    accessed: "2026-05-01"
-  - title: "Codex CLI Reference"
-    url: "https://developers.openai.com/codex/cli/reference"
-    accessed: "2026-05-01"
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-01"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-23"
+  - title: "Hooks"
+    url: "https://learn.chatgpt.com/docs/hooks"
+    accessed: "2026-10-23"
+  - title: "Build skills"
+    url: "https://learn.chatgpt.com/docs/build-skills"
+    accessed: "2026-10-23"
+  - title: "Subagents"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -50,7 +53,7 @@ import Quiz from '../../../components/learning/Quiz';
 
 - [ ] 프로젝트 루트에 `AGENTS.md`가 작성되어 있다
 - [ ] `.codex/config.toml`에 프로젝트별 설정이 정의되어 있다
-- [ ] project trust를 승인했다 (처음 실행 시 `y` 입력)
+- [ ] 검토한 프로젝트를 신뢰하고 `/debug-config`에서 실제 적용 계층을 확인했다
 - [ ] `AGENTS.md` 내용이 에이전트에 반영되는 것을 확인했다
 
 ### 4. Permissions / Approval 정책
@@ -72,9 +75,9 @@ import Quiz from '../../../components/learning/Quiz';
 ### 6. Hooks 이전
 
 - [ ] Claude Code `settings.json`의 hooks 목록을 파악했다
-- [ ] `config.toml`에 `[features] codex_hooks = true`를 설정했다
+- [ ] 현재 기본 활성화인 `features.hooks`와 `/hooks`에서 정의별 신뢰 상태를 확인했다
 - [ ] hooks를 `[[hooks.PreToolUse]]` 등 Codex 형식으로 변환했다
-- [ ] hooks가 실제로 실행되는 것을 `~/.codex/log/codex-tui.log`로 확인했다
+- [ ] 실제 이벤트에서 허용·거부·오류·timeout 사례와 hook 결과를 확인했다
 
 ### 7. MCP 이전
 
@@ -86,16 +89,16 @@ import Quiz from '../../../components/learning/Quiz';
 ### 8. Subagents / CI
 
 - [ ] 필요한 에이전트 정의를 `.codex/agents/<name>.toml`로 작성했다
-- [ ] `[agents]` 한도 (`max_threads`, `max_depth`, `job_max_runtime_seconds`)가 설정되어 있다
+- [ ] `agents.enabled`와 `max_concurrent_threads_per_session`의 실제 한도를 확인했다
 - [ ] CI 환경(GitHub Actions 등)에서 `codex exec --json` 파이프라인을 테스트했다
-- [ ] `history.persistence` 설정이 세션 재개 요구사항에 맞게 설정되어 있다
+- [ ] 입력 이력과 대화 rollout 저장을 구분하고 필요한 resume·ephemeral 동작을 확인했다
 
 ### 9. 팀 환경 (해당하는 경우)
 
 - [ ] `.codex/config.toml`을 저장소에 체크인했다 (민감 정보 미포함 확인)
 - [ ] `AGENTS.md`가 저장소에 체크인되어 팀원 모두가 사용할 수 있다
 - [ ] 팀 공용 스킬이 `.agents/skills/`에 체크인되어 있다
-- [ ] `AGENTS.override.md`가 `.gitignore`에 추가되어 있다
+- [ ] 개인용 override를 쓰면 Git 제외 여부와 같은 디렉터리의 일반 지침 대체 효과를 확인했다
 
 ### 10. 프롬프트와 검증 루프
 
@@ -133,10 +136,10 @@ codex "두 에이전트를 사용해서 src/ 디렉토리의 타입 오류를 �
 
 Codex와 Claude Code는 빠르게 발전합니다. 주요 업데이트를 놓치지 않으려면 아래를 북마크하세요.
 
-- [developers.openai.com/codex/prompting](https://developers.openai.com/codex/prompting) — Codex 프롬프트, thread, context 기본
-- [developers.openai.com/codex/learn/best-practices](https://developers.openai.com/codex/learn/best-practices) — 계획, 검증, AGENTS.md, MCP, Skills 권장 패턴
-- [developers.openai.com/codex/workflows](https://developers.openai.com/codex/workflows) — 작업 유형별 공식 예시 프롬프트
-- [developers.openai.com/codex/cli/features](https://developers.openai.com/codex/cli/features) — Codex 새 기능
+- [developers.openai.com/codex/prompting](https://learn.chatgpt.com/docs/prompting) — Codex 프롬프트, thread, context 기본
+- [developers.openai.com/codex/learn/best-practices](https://learn.chatgpt.com/guides/best-practices) — 계획, 검증, AGENTS.md, MCP, Skills 권장 패턴
+- [developers.openai.com/codex/workflows](https://learn.chatgpt.com/docs/prompting) — 작업 유형별 공식 예시 프롬프트
+- [developers.openai.com/codex/cli/features](https://learn.chatgpt.com/docs/codex/cli) — Codex 새 기능
 - [github.com/openai/codex/releases](https://github.com/openai/codex/releases) — CLI 릴리스 노트
 - [github.com/openai/skills](https://github.com/openai/skills) — 새로운 공식 스킬
 
@@ -155,7 +158,7 @@ Codex와 Claude Code는 빠르게 발전합니다. 주요 업데이트를 놓치
 | Codex Cloud로 백그라운드 작업 자동화 | [09-03](/learn-codex-from-claude-code/09-advanced/09-03-codex-cloud/) |
 | 멀티 에이전트 병렬 처리 파이프라인 | [09-04](/learn-codex-from-claude-code/09-advanced/09-04-multi-agent-orchestration/) |
 | Claude + Codex 역할 분담 워크플로 | [10-03](/learn-codex-from-claude-code/10-scenarios/10-03-coexistence/) |
-| 나만의 스킬 제작 및 공개 | [06-skills](/learn-codex-from-claude-code/06-skills/) |
+| 나만의 스킬 제작 및 공개 | [06-skills](/learn-codex-from-claude-code/06-skills/06-01-agent-skills-spec/) |
 
 ## 핵심 정리
 

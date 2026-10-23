@@ -13,10 +13,7 @@ estimated_minutes: 30
 references:
   - title: "Codex GitHub Action"
     url: "https://learn.chatgpt.com/docs/github-action"
-    accessed: "2026-08-28"
-  - title: "Non-interactive mode"
-    url: "https://developers.openai.com/codex/noninteractive"
-    accessed: "2026-08-28"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -63,10 +60,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: openai/codex-action@v1
+        if: github.event.pull_request.head.repo.full_name == github.repository
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          sandbox: read-only
+          safety-strategy: drop-sudo
           prompt: "변경된 코드에서 재현 가능한 문제만 우선순위와 근거를 붙여 보고해줘."
 ```
+
+fork PR에는 일반적으로 secret가 전달되지 않으므로 이 예제는 같은 저장소의 PR만 실행합니다. `sandbox: read-only`는 Codex 명령의 파일·네트워크 범위를 제한하고 `contents: read`는 GitHub 토큰 권한을 제한합니다. 둘은 같은 보호가 아닙니다. `drop-sudo`는 해당 job에서 sudo를 제거하며 이후 단계에도 영향을 줍니다.
 
 공식 문서는 Action이 Linux와 macOS runner에서 실행된다고 설명합니다. Windows runner에서는 안전 전략을 별도로 설정해야 하므로, 기존 CI가 Windows라면 먼저 공식 Action 문서의 지원 조건을 확인합니다.
 

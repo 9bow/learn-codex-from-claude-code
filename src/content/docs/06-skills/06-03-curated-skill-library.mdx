@@ -11,134 +11,42 @@ prerequisites:
   - "Codex CLI 설치 완료"
 estimated_minutes: 25
 references:
-  - title: "OpenAI Skills Repository"
-    url: "https://github.com/openai/skills"
-    accessed: "2026-05-01"
-  - title: "Codex Skills"
-    url: "https://developers.openai.com/codex/skills"
-    accessed: "2026-05-01"
+  - title: "Build skills"
+    url: "https://learn.chatgpt.com/docs/build-skills"
+    accessed: "2026-10-23"
+  - title: "Plugins"
+    url: "https://learn.chatgpt.com/docs/plugins"
+    accessed: "2026-10-23"
 ---
 
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
+## 공식 카탈로그
 
-## 큐레이트 스킬 라이브러리란
+`github.com/openai/skills`는 OpenAI가 제공하는 재사용 skill 저장소입니다. 카탈로그의 이름·구성은 바뀔 수 있으므로 문서에 고정 목록을 복사하기보다 현재 `SKILL.md`와 의존성을 읽습니다.
 
-OpenAI는 `github.com/openai/skills` 리포지토리에서 공식 큐레이트 스킬 모음을 관리합니다. 이 스킬들은 `.curated/` 폴더 아래에 위치하며, 실무에서 자주 필요한 작업들을 즉시 사용할 수 있도록 구성되어 있습니다.
+공식 Build skills 문서는 GitHub CI repair, PDF, Linear 등을 예제로 연결합니다. 이미지 생성·배포·문서 작업도 skill 또는 plugin으로 제공될 수 있으며 실제 도구·모델·인증은 설치한 패키지의 지침을 따릅니다.
 
-Claude Code 사용자라면 유사한 스킬을 직접 작성하거나 플러그인으로 설치했을 것입니다. Codex에서는 이 라이브러리에서 바로 가져와 사용할 수 있습니다.
+## 설치 요청
 
-## 카테고리별 스킬 목록
+Codex 프롬프트에 다음을 입력합니다. 셸 명령으로 실행하는 예제가 아닙니다.
 
-### 개발 도구
-
-| 스킬 | 설명 |
-|------|------|
-| `develop-web-game` | 웹 게임 개발을 위한 반복적 빌드/테스트 루프 |
-| `openai-docs` | OpenAI 공식 문서 참조 및 API 사용 지원 |
-
-### 디자인 및 시각화
-
-| 스킬 | 설명 |
-|------|------|
-| `figma-implement-design` | Figma 디자인을 코드로 구현 |
-| `imagegen` | 내장 `gpt-image-2` 를 사용한 이미지 생성 |
-
-### 프로젝트 관리
-
-| 스킬 | 설명 |
-|------|------|
-| `linear` | Linear 이슈 생성, 조회, 업데이트 |
-
-### 배포
-
-| 스킬 | 설명 |
-|------|------|
-| `cloudflare-deploy` | Cloudflare Workers/Pages 배포 |
-| `netlify-deploy` | Netlify 배포 |
-| `render-deploy` | Render 배포 |
-| `vercel-deploy` | Vercel 배포 |
-
-### 문서 및 데이터
-
-| 스킬 | 설명 |
-|------|------|
-| `pdf` | PDF 파일 읽기 및 분석 |
-| `spreadsheet` | 스프레드시트 데이터 처리 |
-| `doc` | 문서 작성 및 편집 지원 |
-
-## $skill-installer로 스킬 설치하기
-
-Codex에는 스킬을 설치하는 시스템 스킬 `$skill-installer` 가 내장되어 있습니다. 프롬프트에 다음과 같이 입력하면 됩니다.
-
-```
+```text
 $skill-installer linear
 ```
 
-Codex가 `github.com/openai/skills` 에서 해당 스킬을 찾아 `~/.agents/skills/` 또는 현재 프로젝트의 `.agents/skills/` 에 설치합니다.
+설치 전 출처·라이선스·실행 스크립트·MCP 의존성을 확인합니다. installer가 선택한 실제 설치 위치와 `/skills` 목록을 확인하며 모든 설치가 프로젝트 `.agents/skills/`에 들어간다고 가정하지 않습니다.
 
-여러 스킬을 한 번에 설치할 수도 있습니다.
+현재 Codex는 skill 변경과 새 설치를 자동 감지합니다. 목록에 보이지 않으면 경로·frontmatter·비활성화 설정을 확인하고 Codex를 다시 시작합니다.
 
-```
-$skill-installer vercel-deploy netlify-deploy
-```
+## 직접 작성과 배포
 
-### 설치 위치 확인
+새 절차는 `$skill-creator`에 목적·발동 조건·입력·완료 기준을 설명해 초안으로 만들 수 있습니다. 생성 경로와 보조 파일을 확인한 뒤 실제 대표 작업으로 검증합니다.
 
-```bash
-# 전역 설치 확인
-ls ~/.agents/skills/
+로컬 authoring과 저장소 내 공유에는 `.agents/skills/`가 적합합니다. 여러 skill과 connectors·MCP를 한 번에 배포하려면 plugin을 사용합니다. Codex가 plugin skill을 지원하지 않는다는 과거 비교는 맞지 않습니다.
 
-# 프로젝트 설치 확인
-ls .agents/skills/
-```
+Claude Code 역시 plugin으로 skills를 배포할 수 있습니다. 두 제품의 차이는 "설치 도구 없음" 같은 고정 표보다 현재 카탈로그·인증·배포 정책으로 비교합니다.
 
-<ConceptCard title="$skill-creator: 새 스킬 만들기">
-`$skill-creator` 는 새 스킬을 대화형으로 생성해주는 시스템 스킬입니다. 스킬의 목적과 동작을 설명하면 Codex가 올바른 구조의 스킬 파일을 생성합니다.
+## Linear 같은 연결형 skill
 
-```
-$skill-creator
-```
+연결형 skill은 지침만 설치해도 서비스 권한이 자동 생기지 않습니다. 지원되는 OAuth 또는 토큰 흐름, MCP endpoint, plugin 연결을 확인합니다. 모든 Linear 연동에 `LINEAR_API_KEY`가 필수라는 가정도 피합니다.
 
-생성된 스킬은 `.agents/skills/` 에 저장되며, `agents/openai.yaml` 도 함께 생성됩니다. 처음 스킬을 작성할 때 참고 템플릿으로 활용하기 좋습니다.
-</ConceptCard>
-
-## 스킬 활용 예시: linear
-
-```
-$skill-installer linear
-```
-
-설치 후 프로젝트의 `.agents/skills/linear/` 디렉토리가 생성됩니다. 이후 Codex에서 다음과 같이 사용합니다.
-
-```
-$linear 이번 스프린트의 미완료 이슈 목록을 가져와줘
-```
-
-또는 `/skills` 선택기에서 linear를 선택합니다.
-
-:::note[참고]
-`linear` 스킬은 Linear MCP 서버에 의존합니다. 스킬 사용 전에 `~/.codex/config.toml` 에 Linear MCP 서버를 설정하고, `LINEAR_API_KEY` 환경 변수를 준비해야 합니다. `agents/openai.yaml` 의 `dependencies.tools` 섹션이 이 의존성을 명시합니다.
-:::
-
-## Claude Code 플러그인 스킬과의 차이
-
-Claude Code에서는 플러그인이 `.claude/skills/` 에 스킬을 추가하는 방식으로 스킬을 배포했습니다. Codex에서는 `github.com/openai/skills` 리포지토리가 그 역할을 합니다.
-
-| 항목 | Claude Code | Codex |
-|------|-------------|-------|
-| 스킬 배포 | 플러그인, 직접 작성 | openai/skills, 직접 작성 |
-| 설치 도구 | 없음 (수동 복사) | `$skill-installer` |
-| 생성 도구 | 없음 | `$skill-creator` |
-| 관리 UI | 없음 | Desktop App 스킬 관리 UI |
-
-:::tip[팁]
-`$skill-installer` 를 사용하기 전에 먼저 `github.com/openai/skills` 리포지토리를 직접 탐색해보세요. 각 스킬의 `SKILL.md` 와 `agents/openai.yaml` 을 읽으면 어떤 설정이 필요한지 미리 파악할 수 있습니다.
-:::
-
-## 핵심 정리
-
-- `github.com/openai/skills` 는 OpenAI가 관리하는 공식 큐레이트 스킬 리포지토리입니다
-- 배포, 디자인, 문서, 프로젝트 관리 등 실무 카테고리의 스킬이 포함되어 있습니다
-- `$skill-installer <이름>` 으로 스킬을 간편하게 설치할 수 있습니다
-- `$skill-creator` 시스템 스킬로 새 스킬을 대화형으로 생성할 수 있습니다
-- MCP 의존성이 있는 스킬(linear 등)은 사전에 MCP 서버 설정이 필요합니다
+실제 첫 호출은 읽기 전용 요청으로 시험하고 결과·권한·실패 메시지를 확인합니다. 연결 설정은 [05-03 MCP](/learn-codex-from-claude-code/05-feature-mapping/05-03-mcp-migration/)를 참고합니다.

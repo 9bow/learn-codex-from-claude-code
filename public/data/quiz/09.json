@@ -1,39 +1,39 @@
 [
   {
     "id": "q1",
-    "question": "Codex Profiles 기능의 현재 상태와 제한 사항은?",
+    "question": "현재 profile을 선택하는 방식은?",
     "options": [
-      "GA(정식 출시) 상태이며 모든 플랫폼에서 지원됩니다.",
-      "Experimental 상태이며 IDE 확장에서는 미지원입니다.",
-      "Deprecated 상태로 곧 제거될 예정입니다.",
-      "Beta 상태이며 Pro 플랜 이상에서만 사용 가능합니다."
+      "[profiles.<name>] 블록만 현재 지원합니다.",
+      "profile = \"name\"이 현재 필수 키입니다.",
+      "별도 <name>.config.toml 파일을 --profile <name>으로 선택합니다.",
+      "AGENTS.md 제목으로 profile을 고릅니다."
     ],
-    "answer": 1,
-    "explanation": "Profiles는 config.toml의 [profiles.<name>] 섹션으로 정의하며, codex --profile <name> 또는 -p <name>으로 사용합니다. Experimental 상태이며 IDE 확장에서는 미지원입니다."
+    "answer": 2,
+    "explanation": "profile은 사용자 기본값 위의 계층입니다. 프로젝트와 CLI 설정이 더 우선하며 0.134.0 이후의 별도 파일 방식을 사용합니다."
   },
   {
     "id": "q2",
-    "question": "codex fork 명령의 동작을 올바르게 설명한 것은?",
+    "question": "codex fork의 핵심 동작은?",
     "options": [
       "git fork처럼 원격 저장소를 복제합니다.",
-      "현재 세션을 새 스레드로 분기하되 원본 세션을 보존합니다.",
+      "저장된 대화 이력을 새 대화로 복사하고 원본을 보존합니다.",
       "현재 세션을 종료하고 새 세션을 시작합니다.",
       "특정 커밋 시점으로 세션을 되돌립니다."
     ],
     "answer": 1,
-    "explanation": "codex fork는 현재 세션을 새 스레드로 분기합니다. 원본 세션은 보존되며 독립적인 방향으로 탐색할 수 있습니다. 가설 검증이나 대안 구현 시 유용합니다."
+    "explanation": "codex fork는 저장된 대화를 선택해 새 대화로 복사합니다. 현재 TUI에서는 /fork를 사용할 수 있으며 파일 격리는 worktree로 따로 정합니다."
   },
   {
     "id": "q3",
-    "question": "Codex Cloud와 API Key 지원에 관한 올바른 설명은?",
+    "question": "Cloud 인증과 API 키에 대한 설명은?",
     "options": [
-      "Codex Cloud는 API Key를 통한 pay-per-token을 지원합니다.",
-      "API Key는 CLI/SDK/IDE만 지원하며 Codex Cloud는 미지원입니다.",
-      "Codex Cloud와 CLI 모두 API Key를 지원합니다.",
-      "API Key는 ChatGPT Pro 플랜에서만 발급받을 수 있습니다."
+      "API 키의 로컬 작업 지원과 Cloud workspace 접근을 구분해야 합니다.",
+      "API 키는 데스크톱 앱에서도 절대 사용할 수 없습니다.",
+      "API 키 하나면 모든 Cloud 환경에 접근합니다.",
+      "ChatGPT 로그인은 API 프로젝트의 모든 권한을 부여합니다."
     ],
-    "answer": 1,
-    "explanation": "API Key는 CLI, SDK, IDE에서만 사용 가능하며 Codex Cloud는 API Key를 지원하지 않습니다. Business/Enterprise 플랜은 토큰 기반 크레딧을 사용합니다."
+    "answer": 0,
+    "explanation": "API 키는 로컬 Codex 사용량을 API 프로젝트로 청구합니다. Cloud·일부 OAuth·workspace 기능은 별도의 제품·조직 권한을 따릅니다."
   },
   {
     "id": "q4",
@@ -49,75 +49,75 @@
   },
   {
     "id": "q5",
-    "question": "Codex를 MCP 서버로 노출하는 명령은?",
+    "question": "제거된 codex mcp-server 통합의 현재 이전 경로는?",
     "options": [
-      "codex mcp --expose",
-      "codex mcp-server",
-      "codex serve --mcp",
-      "codex as-mcp-server"
+      "args만 app-server로 바꾸면 모든 MCP 클라이언트가 호환됩니다.",
+      "codex-reply가 현재 유일한 SDK입니다.",
+      "Codex SDK 또는 app-server를 목적에 맞게 사용합니다.",
+      "codex mcp list가 Codex 자체를 MCP 서버로 시작합니다."
     ],
-    "answer": 1,
-    "explanation": "codex mcp-server 명령으로 Codex 자체를 MCP 서버로 노출할 수 있습니다. 다른 AI 도구나 애플리케이션이 MCP 클라이언트로 Codex에 연결할 수 있게 됩니다."
+    "answer": 2,
+    "explanation": "현재 MCP 서버 명령은 제거되었습니다. app-server는 JSON-RPC Codex 전용 인터페이스이며 MCP와 다른 프로토콜입니다. 현재 app-server 명령은 experimental이며 프로덕션 워크로드를 지원하지 않습니다."
   },
   {
     "id": "q6",
-    "question": "Codex Subagent의 job_max_runtime_seconds 기본값은?",
+    "question": "현재 제공되는 Codex SDK 패키지는?",
     "options": [
-      "600초 (10분)",
-      "900초 (15분)",
-      "1800초 (30분)",
-      "3600초 (1시간)"
+      "TypeScript SDK는 없고 과거 MCP 도구만 있습니다.",
+      "모든 언어는 codex-reply npm 패키지만 사용합니다.",
+      "Python은 Linux 전용 MCP config 파일입니다.",
+      "TypeScript @openai/codex-sdk와 Python openai-codex"
     ],
-    "answer": 2,
-    "explanation": "[agents] 섹션에서 job_max_runtime_seconds = 1800이 기본값입니다. 30분 이상 실행되는 작업은 이 한도를 초과하지 않도록 설계해야 합니다."
+    "answer": 3,
+    "explanation": "공식 Codex SDK 문서는 두 라이브러리를 안내합니다. 프로그램 통합과 custom client용 app-server의 역할을 구분합니다."
   },
   {
     "id": "q7",
-    "question": "세션 히스토리를 저장하지 않는 설정은?",
+    "question": "비대화형 세션 rollout을 저장하지 않는 옵션은?",
     "options": [
-      "history.persistence = \"disabled\"",
-      "history.persistence = \"none\"",
-      "history.save = false",
-      "history.enabled = false"
+      "codex exec --ephemeral",
+      "history.persistence = \"none\"이면 모든 서버 로그도 삭제됩니다.",
+      "--all이면 기록을 모두 지웁니다.",
+      "CODEX_HOME을 생략하면 저장되지 않습니다."
     ],
-    "answer": 1,
-    "explanation": "history.persistence = \"none\"으로 설정하면 세션 히스토리를 저장하지 않습니다. 저장 옵션은 \"save-all\"과 \"none\" 두 가지입니다."
+    "answer": 0,
+    "explanation": "--ephemeral은 비대화형 rollout 저장을 피합니다. 입력 이력·로그·서비스 데이터 보존과 같은 것으로 설명하지 않습니다."
   },
   {
     "id": "q8",
-    "question": "Codex 플러그인 마켓플레이스에 접근하는 명령은?",
+    "question": "plugin과 skill의 관계는?",
     "options": [
-      "codex marketplace",
-      "codex plugins list",
-      "codex plugin marketplace",
-      "codex extensions browse"
+      "Codex는 plugin skill을 지원하지 않습니다.",
+      "skill은 절차 작성 단위이며 plugin은 함께 설치·배포할 묶음입니다.",
+      "plugin 설치가 모든 hook을 자동 신뢰합니다.",
+      "모든 plugin은 API 키만 있으면 모든 OAuth 연결을 허용합니다."
     ],
-    "answer": 2,
-    "explanation": "codex plugin marketplace 명령으로 플러그인 마켓플레이스에 접근합니다. MCP 서버와 스킬을 검색하고 설치할 수 있습니다."
+    "answer": 1,
+    "explanation": "plugin은 skills·connectors·MCP·hooks 등을 묶을 수 있습니다. 설치와 서비스 인증·hook 신뢰는 별도 단계입니다."
   },
   {
     "id": "q9",
-    "question": "Codex에서 여러 세션 전체를 재개하는 명령은?",
+    "question": "codex resume --all의 의미는?",
     "options": [
-      "codex resume --all",
-      "codex resume --every",
-      "codex resume-all",
-      "codex sessions --restore-all"
+      "저장된 모든 대화를 동시에 재개합니다.",
+      "모든 기기의 파일을 자동 동기화합니다.",
+      "다른 디렉터리의 대화도 선택 목록에 포함합니다.",
+      "모든 대화를 삭제합니다."
     ],
-    "answer": 0,
-    "explanation": "codex resume --all로 여러 세션을 모두 재개할 수 있습니다. codex resume --last는 가장 최근 세션, codex resume <SESSION_ID>는 특정 세션을 재개합니다."
+    "answer": 2,
+    "explanation": "--all은 대화 검색 범위를 넓힙니다. --last와 함께 쓰면 전체 범위에서 최근 대화 하나를 고를 수 있습니다."
   },
   {
     "id": "q10",
-    "question": "Codex Subagent 정의 파일에서 최대 에이전트 중첩 깊이를 제한하는 설정은?",
+    "question": "custom agent 파일의 필수 필드는?",
     "options": [
-      "max_depth = 1",
-      "agent_nesting_limit = 1",
-      "max_recursion = 1",
-      "spawn_depth_limit = 1"
+      "name, max_depth, base_path",
+      "model, sandbox_mode, mcp_servers만 필요",
+      "profile, telemetry, env만 필요",
+      "name, description, developer_instructions"
     ],
-    "answer": 0,
-    "explanation": "[agents] 섹션의 max_depth = 1로 에이전트 중첩 깊이를 제한합니다. max_threads = 6와 함께 사용하여 리소스 사용을 제어합니다."
+    "answer": 3,
+    "explanation": "standalone TOML custom agent에는 이름·설명·지침이 필수입니다. 모델·추론 수준은 선택할 수 있지만 부모 권한을 대체하지 않습니다."
   },
   {
     "id": "q11",

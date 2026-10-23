@@ -13,18 +13,18 @@ prerequisites:
   - "04-02 AGENTS.md 마이그레이션 읽기"
 estimated_minutes: 25
 references:
-  - title: "Codex Best Practices"
-    url: "https://developers.openai.com/codex/learn/best-practices"
-    accessed: "2026-05-04"
-  - title: "Codex AGENTS.md Guide"
-    url: "https://developers.openai.com/codex/guides/agents-md"
-    accessed: "2026-05-04"
-  - title: "Codex Skills"
-    url: "https://developers.openai.com/codex/skills"
-    accessed: "2026-05-04"
-  - title: "Codex MCP"
-    url: "https://developers.openai.com/codex/mcp"
-    accessed: "2026-05-04"
+  - title: "Best practices"
+    url: "https://learn.chatgpt.com/guides/best-practices"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
+  - title: "Git worktrees"
+    url: "https://learn.chatgpt.com/docs/environments/git-worktrees"
+    accessed: "2026-10-23"
+  - title: "Code review"
+    url: "https://learn.chatgpt.com/docs/code-review"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -98,10 +98,11 @@ repo/
 | 영역 | 권장 위치 |
 |------|-----------|
 | 개인 기본값 (모델, reasoning, 테마) | `~/.codex/config.toml` |
-| 저장소 공통 설정 (sandbox, MCP, profile) | `.codex/config.toml` |
+| 저장소 공통 설정 (sandbox, MCP) | `.codex/config.toml` |
+| 사용자 작업별 profile | `$CODEX_HOME/<name>.config.toml` |
 | 일회성 변경 | CLI 플래그 (`--profile`, `--ask-for-approval`) |
 
-공식 가이드의 단호한 권고: **CLI 플래그를 alias로 박지 말 것**. 특히 `--yolo`/`--dangerously-bypass-approvals-and-sandbox`를 alias로 등록하면 안전 장치 전체가 무력화됩니다(자세한 내용은 [10-04 안티패턴](/learn-codex-from-claude-code/10-scenarios/10-04-antipatterns/) 참조).
+위험한 권한 우회 플래그를 alias로 고정하지 않습니다. 특히 `--yolo`/`--dangerously-bypass-approvals-and-sandbox`를 alias로 등록하면 안전 장치 전체가 무력화됩니다(자세한 내용은 [10-04 안티패턴](/learn-codex-from-claude-code/10-scenarios/10-04-antipatterns/) 참조).
 
 ## 4. 검증 루프는 "써서" 시킨다
 
@@ -119,7 +120,7 @@ Codex가 스스로 테스트·린트·리뷰를 도는 루프는 **무엇이 "�
 | 특정 커밋 리뷰 | 회귀 분석 |
 | 커스텀 지침 리뷰 | `code_review.md` 같은 체크리스트 적용 |
 
-팀이 동일한 리뷰 기준을 쓰려면 `docs/agents/code_review.md`를 만들고 `AGENTS.md`에서 참조하세요. Codex가 `/review` 시 이 파일을 함께 읽습니다.
+팀이 동일한 리뷰 기준을 쓰려면 `docs/agents/code_review.md`를 만들고 `AGENTS.md`에서 참조하세요. 리뷰 지침에 이 파일을 읽으라고 명시하고 실제 결과가 해당 기준을 따르는지 확인합니다.
 
 ## 5. MCP·Skill·Automation은 "수동으로 안정된 다음에"
 
@@ -144,7 +145,7 @@ Codex가 스스로 테스트·린트·리뷰를 도는 루프는 **무엇이 "�
 - **불완전한 워크플로를 Automation으로 만든다(X)** → 수동으로 안정적이지 않은 절차는 자동화하면 더 나쁜 결과를 더 많이 만듭니다.
 - **Skill을 처음부터 완벽하게 설계한다(X)** → 대표 사례 하나로 시작하고, `$skill-creator` 스킬로 스캐폴딩한 뒤 실사용으로 다듬습니다.
 
-스킬 저장 경로 요약(자세한 내용은 [06-skills](/learn-codex-from-claude-code/06-skills/)):
+스킬 저장 경로 요약(자세한 내용은 [06-skills](/learn-codex-from-claude-code/06-skills/06-01-agent-skills-spec/)):
 
 | 스코프 | 경로 |
 |--------|------|
@@ -163,7 +164,7 @@ Claude Code에서 "프로젝트당 채팅 하나"에 익숙해진 사용자가 �
 | 새로운 작업 시작 | **새 스레드** 시작 |
 | 스레드가 길어졌고 핵심만 남기고 싶다 | `/compact` |
 | 어제 하던 작업 이어서 | `/resume` 또는 Desktop App 스레드 |
-| 병렬로 보조 작업 위임 | 서브에이전트(`/agent`) |
+| 병렬로 보조 작업 위임 | 서브에이전트(프롬프트로 위임, `/subagents`로 전환) |
 
 `/fork`는 "정말 작업이 갈라질 때만" 쓰라는 것이 공식 권고입니다. 같은 작업의 후속 단계라면 포크보다 동일 스레드가 거의 항상 낫습니다.
 

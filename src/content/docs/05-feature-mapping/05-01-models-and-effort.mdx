@@ -11,15 +11,15 @@ prerequisites:
   - "01-02-codex-lineup"
 estimated_minutes: 25
 references:
-  - title: "Codex CLI"
-    url: "https://learn.chatgpt.com/docs/codex/cli"
-    accessed: "2026-08-28"
-  - title: "Model selection"
-    url: "https://developers.openai.com/api/docs/guides/model-selection"
-    accessed: "2026-08-28"
-  - title: "Codex pricing"
-    url: "https://developers.openai.com/codex/pricing"
-    accessed: "2026-08-28"
+  - title: "Models"
+    url: "https://learn.chatgpt.com/docs/models"
+    accessed: "2026-10-23"
+  - title: "Pricing"
+    url: "https://learn.chatgpt.com/docs/pricing"
+    accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-23"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -28,7 +28,7 @@ import Compare from '../../../components/learning/Compare.astro';
 
 Claude Code에서 넘어올 때 `opus = 고성능`, `sonnet = 균형`, `haiku = 경량`처럼 모델을 단순 대응시키고 싶을 수 있습니다. 그러나 Codex의 모델명, 제공 표면, 사용 한도는 계정·플랜·API 프로젝트·클라이언트 버전에 따라 바뀝니다. 한 번 만든 고정 대응표는 빠르게 낡습니다.
 
-Codex CLI에서는 `/model`로 현재 세션에서 선택할 수 있는 모델과 추론 수준을 확인합니다. 명령줄에서는 `codex --help`와 현재 세션 상태를 함께 확인합니다. 2026-08-28의 공식 CLI 예시는 `gpt-5.6-sol`을 보여 주지만, 이것이 모든 계정에서 같은 기본값이라는 뜻은 아닙니다.
+Codex CLI에서는 `/model`로 현재 세션에서 선택할 수 있는 모델과 추론 수준을 확인합니다. 명령줄에서는 `codex --help`와 현재 세션 상태를 함께 확인합니다. 2026-10-23 공식 문서는 복잡한 작업에 GPT-6.1 Sol, 반복 작업에 GPT-6 Luna, 가장 어려운 작업에 GPT-6 Astra를 안내합니다. 이것이 모든 계정의 같은 기본값이라는 뜻은 아닙니다.
 
 ```text
 작업 난이도 · 허용 시간 · 비용/사용 한도
@@ -53,7 +53,7 @@ model_reasoning_effort = "medium"
 
 ```bash
 # 현재 선택 가능한 값은 /model에서 확인한 뒤 사용합니다.
-codex --model gpt-5.6-sol -c model_reasoning_effort='"high"' \
+codex --model gpt-6.1-sol -c model_reasoning_effort='"high"' \
   "변경 범위와 테스트 기준을 지키며 이 모듈을 검토해줘"
 ```
 
@@ -63,6 +63,14 @@ codex --model gpt-5.6-sol -c model_reasoning_effort='"high"' \
 | 낯선 코드 탐색 | 중간 | 읽을 범위와 산출물 지정 |
 | 보안·설계 리뷰 | 중간 또는 높음 | diff 범위와 리뷰 기준 지정 |
 | 병렬 하위 작업 | 작업별로 별도 선택 | 비용과 결과 합치기 계획 수립 |
+
+## 현재 모델과 높은 추론 수준
+
+GPT-6.1 Sol은 출시 rollout의 플랜·클라이언트·관리자 허용을 확인합니다. Free·Go는 출시 대상에 포함되지 않으며 Enterprise·Edu는 관리자 활성화가 필요합니다.
+
+`max`는 선택한 모델이 더 오래 추론하는 설정이고 `ultra`는 하위 에이전트를 활용하는 흐름입니다. Luna는 Max까지 지원하고 Ultra는 지원하지 않습니다. Astra의 UI Light는 설정값 `low`에 대응합니다. 지원 수준은 `/model`의 More reasoning 메뉴에서 확인합니다.
+
+GPT-5.5는 2026-10-14에 ChatGPT 로그인 Codex에서 퇴역했지만 API 키 세션은 영향을 받지 않습니다. Spark는 2026-09-14 퇴역했고 GPT-5.4·mini도 ChatGPT 로그인에서 퇴역했으므로 저장된 예제를 함께 정리합니다.
 
 ## Claude Code와 비교할 때의 주의점
 

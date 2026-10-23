@@ -7,192 +7,68 @@ learning_objectives:
   - "전환 시 직접 대응이 없어 별도 처리가 필요한 영역을 사전에 파악할 수 있다"
   - "Plan Mode, 자동 메모리, hooks 이벤트 차이에 대한 대안을 설명할 수 있다"
 prerequisites:
-  - "02-03 1:1 매핑이 가능한 영역"
+  - "02-03 개념을 재사용하기 쉬운 영역"
 estimated_minutes: 30
 references:
-  - title: "Codex Skills Reference"
-    url: "https://developers.openai.com/codex/skills"
-    accessed: "2026-05-01"
-  - title: "Codex Advanced Config"
-    url: "https://developers.openai.com/codex/config-advanced"
-    accessed: "2026-05-01"
-  - title: "Codex Best Practices"
-    url: "https://developers.openai.com/codex/learn/best-practices"
-    accessed: "2026-05-01"
-  - title: "Codex Hooks"
-    url: "https://developers.openai.com/codex/hooks"
-    accessed: "2026-05-01"
-  - title: "Agent Skills Specification"
-    url: "https://agentskills.io/specification"
-    accessed: "2026-05-01"
+  - title: "Build skills"
+    url: "https://learn.chatgpt.com/docs/build-skills"
+    accessed: "2026-10-23"
+  - title: "Memories"
+    url: "https://learn.chatgpt.com/docs/customization/memories"
+    accessed: "2026-10-23"
+  - title: "Hooks"
+    url: "https://learn.chatgpt.com/docs/hooks"
+    accessed: "2026-10-23"
+  - title: "Config basics"
+    url: "https://learn.chatgpt.com/docs/config-file/config-basic"
+    accessed: "2026-10-23"
 ---
 
-import Compare from '../../../components/learning/Compare.astro';
-import ConceptCard from '../../../components/learning/ConceptCard.astro';
+## 1:1 변환이 어려운 부분
 
-## 전환 시 주의해야 할 영역
+권한, skill 호출 정책, 기억, hooks는 목적이 비슷해도 실제 동작이 다릅니다. 파일명만 바꾸어 마이그레이션을 끝내지 않습니다.
 
-앞 챕터에서 "쉬운 전환" 영역을 살펴봤다면, 이 챕터는 그 반대입니다. 개념 자체가 다르거나, Codex에 아예 없거나, 동작 방식이 크게 달라 **주의가 필요한** 영역입니다.
+## Skill의 호출 정책
 
-## Skills frontmatter 차이
+`SKILL.md`의 `name`과 `description`은 공통 시작점입니다. Claude의 `disable-model-invocation: true`는 암시적 호출을 막는 설정이므로 Codex의 다음 정책을 검토합니다.
 
-Claude Code와 Codex 모두 `SKILL.md` 파일을 사용하지만, 지원하는 frontmatter 필드가 다릅니다.
-
-<Compare>
-  <Fragment slot="left">
-```markdown
----
-# Claude Code SKILL.md frontmatter
-name: my-skill
-description: "스킬 설명"
-allowed-tools:
-  - Read
-  - Bash
-model: claude-sonnet-4-6
-effort: medium
-disable-model-invocation: false
-user-invocable: true
-paths:
-  - ./src/**
-arguments:
-  - name: target
-    description: "대상 파일"
-context: fork
-hooks:
-  PreToolUse: ...
-shell: bash
----
+```yaml
+# .agents/skills/code-review/agents/openai.yaml
+policy:
+  allow_implicit_invocation: false
 ```
 
-  </Fragment>
-  <Fragment slot="right">
-```markdown
----
-# Codex (Agent Skills 표준) SKILL.md frontmatter
-name: my-skill
-description: "스킬 설명"
-# 위 두 필드만 필수!
-# 선택 필드:
-license: MIT
-compatibility:
-  - codex
-  - claude-code
-metadata:
-  author: "..."
-allowed-tools:        # experimental
-  - Read
----
-```
+Claude의 `user-invocable: false`는 사용자가 호출 메뉴에서 고르는 기능을 제어하므로 위 정책과 같지 않습니다. `context: fork`, 도구 제한, 모델 선택, 동적 셸 입력도 각각 별도로 이전합니다. 표준 선택 필드를 무조건 삭제하거나 `allowed-tools`가 Codex의 강제 권한 경계라고 가정하지 않습니다.
 
-  </Fragment>
-</Compare>
+## 계획과 실행 권한
 
-:::caution[주의]
-Agent Skills 표준에서 `SKILL.md` frontmatter는 **`name`과 `description`만 필수** 입니다. Claude Code에서 사용하던 `model`, `effort`, `disable-model-invocation`, `user-invocable`, `paths`, `arguments`, `context`, `hooks`, `shell` 등의 필드는 Agent Skills 표준 스펙에 없습니다.
-
-Codex는 이런 필드를 무시할 수 있으므로 오류가 발생하지 않을 수 있지만, 의도한 대로 동작하지 않습니다. Claude Code 전용 로직은 `SKILL.md` 본문이나 `agents/openai.yaml` 로 이전해야 합니다.
-:::
-
-Skills 디렉토리 경로도 다릅니다.
-
-| | Claude Code | Codex (Agent Skills 표준) |
-|--|-------------|---------------------------|
-| 경로 | `.claude/skills/<name>/` | `.agents/skills/<name>/` (프로젝트) 또는 `$HOME/.agents/skills/<name>/` (전역) |
-| 보조 파일 | 자유롭게 추가 가능 | `README.md`, `CHANGELOG.md` 등 **금지** (skill-creator 명시) |
-| UI 메타데이터 | — | `agents/openai.yaml` 에 정의 |
-
-## Plan Mode 차이
-
-Claude Code에는 **Plan Mode** 가 있습니다. `/plan` 슬래시 커맨드나 `plan` 권한 모드를 사용하면, 에이전트가 파일을 수정하지 않고 계획만 수립합니다.
-
-```
-# Claude Code Plan Mode
-/plan
-→ 에이전트가 실행 없이 변경 계획만 설명
-→ 사용자가 승인하면 ExitPlanMode 후 실행
-```
-
-Codex도 공식 Best practices 기준으로 Plan mode를 제공합니다. 대화형 세션에서 `/plan` 또는 Shift+Tab으로 전환할 수 있습니다. 차이는 Claude Code의 `ExitPlanMode` 특수 도구와 권한 모드 구조까지 1:1로 이전되는 것은 아니라는 점입니다.
-
-<ConceptCard title="Codex에서 계획 먼저 진행하기">
-Codex에서 계획 중심으로 작업하는 방법:
-
-1. **Plan mode 사용**: `/plan` 또는 Shift+Tab으로 구현 전 계획을 먼저 세웁니다
-2. **프롬프트로 지시**: "수정하지 말고 변경 계획만 설명해 줘"라고 명시적으로 요청합니다
-3. **`sandbox_mode = "read-only"`**: 파일 쓰기를 차단해 에이전트가 읽기만 하도록 강제합니다
-4. **`approval_policy = "untrusted"`**: 모든 작업 전 승인 요청으로 세밀하게 제어합니다
-
-Claude Code의 `ExitPlanMode` 도구 자체는 Codex로 옮길 대상이 아닙니다. Codex에서는 plan mode와 sandbox/approval을 함께 설계하는 방식으로 흐름을 만듭니다.
-</ConceptCard>
-
-## CLAUDE.md 자동 메모리 vs AGENTS.md
-
-Claude Code의 `/memory` 슬래시 커맨드는 대화 중 `CLAUDE.md` 파일을 즉시 편집할 수 있게 해줍니다. 에이전트가 학습한 내용을 영구 기억에 저장하는 패턴입니다.
-
-Codex에는 `/memory` 커맨드가 **없습니다**. `AGENTS.md` 는 세션 시작 시 읽히는 정적 파일이며, 대화 중 자동 편집되지 않습니다.
-
-| 기능 | Claude Code | Codex |
-|------|-------------|-------|
-| 지침 파일 자동 편집 | `/memory` 슬래시 커맨드 | 없음 (수동 편집 필요) |
-| 세션 간 기억 | CLAUDE.md 자동 업데이트 | AGENTS.md 수동 유지 |
-| 로컬 오버라이드 | `CLAUDE.local.md` | `AGENTS.override.md` |
-
-:::tip[팁]
-Codex에서 세션 간 지식을 유지하려면 `AGENTS.md` 를 직접 편집하거나, 에이전트에게 "이 내용을 AGENTS.md에 추가해 줘"라고 명시적으로 요청하는 방식을 사용하세요.
-:::
-
-## Hooks 이벤트 차이
-
-Claude Code와 Codex는 hooks 이벤트 이름과 스키마가 다릅니다. Codex hooks는 `features.codex_hooks = true` 게이트 활성화가 필요하며, 이벤트별 입출력은 공식 Hooks 문서를 기준으로 다시 작성해야 합니다.
-
-| 이벤트 | Claude Code | Codex |
-|--------|-------------|-------|
-| `PreToolUse` | 지원 | 지원 (게이트 필요) |
-| `PostToolUse` | 지원 | 지원 (게이트 필요) |
-| `PostToolUseFailure` | 지원 | 직접 대응 없음 |
-| `Stop` | 지원 | 지원 (게이트 필요) |
-| `SessionStart` | 지원 | 지원 (게이트 필요) |
-| `SessionEnd` | 지원 | 직접 대응 없음 |
-| `UserPromptSubmit` | 지원 | 지원 (게이트 필요) |
-| `PermissionRequest` | 지원 | 지원 (게이트 필요) |
-
-Claude Code hooks는 그대로 복사하지 말고 Codex의 `hooks.json` 또는 `config.toml` 형식으로 다시 작성해야 합니다. 특히 `PreToolUse`는 공식 문서상 아직 완전한 차단 경계로만 의존하면 안 됩니다.
-
-## ExitPlanMode 도구
-
-Claude Code는 `ExitPlanMode` 라는 특수 도구가 있어 Plan Mode에서 실행 모드로 전환합니다. Codex에는 이 도구가 **없습니다**.
-
-## Profiles
-
-Codex의 Profiles 기능은 상황에 따라 다른 설정을 빠르게 전환할 수 있습니다. 아래 두 설정은 **각각 별도 파일**입니다.
-
-```toml
-# $CODEX_HOME/fast.config.toml
-model = "gpt-5.6-luna"
-model_reasoning_effort = "low"
-approval_policy = "never"
-
-# $CODEX_HOME/careful.config.toml
-model = "gpt-5.6-sol"
-model_reasoning_effort = "high"
-approval_policy = "on-request"
-sandbox_mode = "read-only"
-```
+Codex에도 `/plan`이 있지만 Claude의 `ExitPlanMode` 도구와 권한 모드를 그대로 옮기는 것은 아닙니다. 실제 파일 쓰기를 제한할 필요가 있으면 부모 세션을 `read-only`로 시작합니다.
 
 ```bash
-codex --profile fast "빠르게 린트 수정해 줘"
-codex --profile careful "중요한 리팩토링 진행해 줘"
+codex --sandbox read-only "관련 파일을 읽고 수정 계획만 설명해줘"
 ```
 
-Profile 파일은 `$CODEX_HOME/<name>.config.toml`에 두고 CLI에서 `--profile <name>`으로 선택합니다. 프로젝트 `.codex/config.toml`은 별도 계층이므로 profile 선택·인증·provider 설정을 대체하지 않습니다.
+`approval_policy = "untrusted"`는 현재 지원되지 않습니다. `on-request`는 각 파일 변경을 확인하는 정책이 아니며 `never`도 sandbox를 해제하지 않습니다.
 
-Claude Code에는 이에 대응하는 기능이 없으므로 이것은 Codex에만 있는 추가 기능입니다.
+## 지침과 기억을 구분한다
 
-## 핵심 정리
+`AGENTS.md`는 필요한 팀 지침을 버전 관리하는 파일입니다. Codex Memories는 과거 작업의 유용한 맥락을 다음 작업에 쓰는 별도 로컬 기억 기능입니다. 현재 기본값은 비활성화이며 실험적 기능입니다.
 
-- **Skills frontmatter**: Agent Skills 표준은 `name`과 `description`만 필수. Claude Code 전용 필드는 작동하지 않습니다
-- **Skills 경로**: `.claude/skills/` 가 아닌 **`.agents/skills/`** 로 이동해야 합니다
-- **Plan Mode** 는 Codex에도 있지만, Claude Code의 `ExitPlanMode` 도구까지 1:1로 이전되지는 않습니다
-- **`/memory`** 슬래시 커맨드가 없어 `AGENTS.md` 자동 편집이 되지 않습니다
-- **Hooks** 는 현재 Codex에서 `PreToolUse` 만 지원하며, `features.codex_hooks = true` 게이트가 필요합니다
-- **Profiles** 는 `$CODEX_HOME/<name>.config.toml` 파일을 CLI의 `--profile`로 선택합니다
+```toml
+[features]
+memories = true
+```
+
+CLI의 `/memories`는 기억 사용·생성을 제어합니다. Claude의 `/memory`처럼 지침 편집으로 단순 대응시키지 않습니다. 반드시 적용해야 하는 규칙은 생성된 기억에만 보관하지 않습니다. [Memories](https://learn.chatgpt.com/docs/customization/memories)를 참고합니다.
+
+## Hooks의 신뢰와 데이터 계약
+
+현재 hooks는 stable이며 기본 활성화됩니다. 프로젝트 신뢰 외에도 일반 hook 정의 자체의 검토·신뢰가 필요합니다. `/hooks`에서 새 정의와 변경된 정의를 확인합니다.
+
+`PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEnd`, `Stop` 등 여러 이벤트를 지원합니다. `Stop`은 턴 종료, `SessionEnd`는 주 세션 종료로 구분합니다. 파일 수정은 `apply_patch` 같은 실제 Codex 도구 이름과 payload를 기준으로 매핑합니다.
+
+## 프로필과 custom agent
+
+Codex CLI profile은 `$CODEX_HOME/<name>.config.toml`로 관리합니다. 프로젝트 `.codex/config.toml`과는 별도 계층이며 CLI 플래그와 프로젝트 설정이 profile보다 우선합니다.
+
+하위 에이전트는 부모의 sandbox·승인·provider·MCP를 상속합니다. custom agent의 지침이 파일 수정을 금지할 수 있어도 별도 OS sandbox가 생기지는 않습니다. [05-04 Subagents](/learn-codex-from-claude-code/05-feature-mapping/05-04-subagents/)에서 현재 파일 스키마를 확인합니다.

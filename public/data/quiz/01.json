@@ -1,27 +1,27 @@
 [
   {
     "id": "q1",
-    "question": "OpenAI Codex 라인업에 포함되지 않는 것은?",
+    "question": "Codex app-server에 대한 올바른 설명은?",
     "options": [
-      "Codex CLI (Rust, 오픈소스)",
-      "Codex IDE 확장 (VS Code, JetBrains)",
-      "Codex Desktop App",
-      "Codex Server (Linux 전용 백엔드 데몬)"
+      "Linux에서만 사용하는 별도 유료 모델입니다.",
+      "MCP 서버와 같은 프로토콜입니다.",
+      "Codex 전용 클라이언트가 사용하는 서버 인터페이스입니다.",
+      "저장소마다 자동 배포되는 웹 서버입니다."
     ],
-    "answer": 3,
-    "explanation": "Codex 라인업은 CLI, IDE 확장, Desktop App, Codex Cloud, ChatGPT 웹/iOS로 구성됩니다. 'Codex Server'라는 Linux 전용 데몬은 존재하지 않습니다."
+    "answer": 2,
+    "explanation": "app-server는 인증·대화·승인·이벤트를 다루는 Codex 전용 인터페이스입니다. CLI, IDE, 앱, Cloud 같은 사용 형태와 구분합니다."
   },
   {
     "id": "q2",
-    "question": "GPT-5.5 모델의 인증 방식에 대한 설명으로 올바른 것은?",
+    "question": "2026-10-14 GPT-5.5 퇴역의 적용 범위는?",
     "options": [
-      "API 키와 ChatGPT 계정 인증 모두 지원합니다.",
-      "API 키만 지원하며 ChatGPT 인증은 미지원입니다.",
-      "ChatGPT 계정 인증만 지원하며 API 키는 미지원입니다.",
-      "Bedrock 프로바이더를 통해서만 사용 가능합니다."
+      "모든 OpenAI API 모델이 종료되었습니다.",
+      "API 키 세션만 종료되었습니다.",
+      "ChatGPT 로그인에서만 계속 사용할 수 있습니다.",
+      "ChatGPT 로그인 Codex에 적용되며 API·API 키 세션은 영향이 없습니다."
     ],
-    "answer": 2,
-    "explanation": "gpt-5.5는 최신 모델이지만 ChatGPT 인증(ChatGPT 계정)만 지원하며, API 키 인증은 지원하지 않습니다. API 키를 사용하려면 gpt-5.4 등 다른 모델을 선택해야 합니다."
+    "answer": 3,
+    "explanation": "공식 Models 문서는 GPT-5.5가 2026-10-14 19:00 UTC에 ChatGPT 로그인 Codex에서 퇴역하고 API·API 키 세션은 영향을 받지 않는다고 명시합니다."
   },
   {
     "id": "q3",
@@ -37,43 +37,43 @@
   },
   {
     "id": "q4",
-    "question": "Claude Code에서 Codex로 마이그레이션할 때 CLAUDE.md에 대응하는 Codex의 파일명은?",
+    "question": "Codex의 지침 파일 발견 방식은?",
     "options": [
-      "CODEX.md",
-      "INSTRUCTIONS.md",
-      "AGENTS.md",
-      "SYSTEM.md"
+      "글로벌 override가 모든 프로젝트보다 항상 우선합니다.",
+      "각 디렉터리에서 하나를 선택하고 글로벌에서 CWD 방향으로 합칩니다.",
+      "프로젝트의 모든 하위 폴더 지침을 항상 읽습니다.",
+      "AGENTS.md와 override를 같은 폴더에서 항상 함께 읽습니다."
     ],
-    "answer": 2,
-    "explanation": "Claude Code의 CLAUDE.md는 Codex에서 AGENTS.md로 대응됩니다. 위치 우선순위는 ~/.codex/AGENTS.override.md > ~/.codex/AGENTS.md > 프로젝트 루트~CWD 트리의 AGENTS.override.md / AGENTS.md 순입니다."
+    "answer": 1,
+    "explanation": "각 디렉터리에서는 override, 일반 파일, fallback 중 하나를 선택합니다. 이후 프로젝트 루트에서 현재 디렉터리 방향의 지침을 순서대로 합칩니다."
   },
   {
     "id": "q5",
-    "question": "Codex의 agentic 작업에 권장되는 폴백 모델은?",
+    "question": "현재 모델 선택에서 먼저 확인할 것은?",
     "options": [
-      "gpt-5.5",
-      "gpt-5.4",
-      "gpt-5.3-codex",
-      "gpt-5.4-mini"
+      "모든 계정의 고정 기본값인 gpt-5.4입니다.",
+      "Claude 모델의 이름을 Codex에 그대로 입력합니다.",
+      "계정·플랜·클라이언트의 실제 모델 선택기와 공식 가용성입니다.",
+      "퇴역한 Spark를 항상 폴백으로 씁니다."
     ],
-    "answer": 1,
-    "explanation": "gpt-5.4는 권장 폴백 모델로, agentic 작업에 적합합니다. 최신 모델의 사용 가능 범위는 ChatGPT 플랜, API 프로젝트 권한, 클라이언트 버전에 따라 달라질 수 있으며, gpt-5.4-mini는 빠르고 저렴하여 subagent용으로 적합합니다."
+    "answer": 2,
+    "explanation": "2026-10-23 공식 문서는 GPT-6.1 Sol·Astra·Luna를 안내하지만 rollout, 관리자 정책, 인증 경로에 따라 실제 선택 범위가 다릅니다."
   },
   {
     "id": "q6",
-    "question": "Codex Desktop App이 Windows로 확장된 시기는?",
+    "question": "현재 ChatGPT 데스크톱 앱의 플랫폼 안내로 맞는 것은?",
     "options": [
-      "2025년 11월",
-      "2026년 1월",
-      "2026년 3월 4일",
-      "2026년 5월"
+      "macOS만 지원합니다.",
+      "Linux는 어떤 배포판에서도 정식 지원하지 않으므로 설치할 수 없습니다.",
+      "모든 운영체제에서 Computer Use 기능이 완전히 같습니다.",
+      "macOS·Windows와 Linux preview를 구분해 안내합니다."
     ],
-    "answer": 2,
-    "explanation": "Codex Desktop App은 macOS에 먼저 출시된 후 2026년 3월 4일에 Windows로 확장되었습니다."
+    "answer": 3,
+    "explanation": "공식 앱 문서는 macOS·Windows 다운로드와 Linux 설치 안내를 제공합니다. Linux는 preview이며 배포판·아키텍처·기능 조건을 따로 확인합니다."
   },
   {
     "id": "q7",
-    "question": "Codex에서 모델 추론 효율(reasoning effort)을 설정하는 config.toml 키는?",
+    "question": "Codex에서 모델 추론 수준(reasoning effort)을 설정하는 config.toml 키는?",
     "options": [
       "reasoning_effort",
       "model_reasoning_effort",
@@ -81,43 +81,43 @@
       "model_effort"
     ],
     "answer": 1,
-    "explanation": "config.toml에서 model_reasoning_effort = \"low|medium|high\" 로 설정합니다. Claude Code의 /effort 슬래시 커맨드와 유사한 개념입니다."
+    "explanation": "model_reasoning_effort는 선택한 모델이 제공하는 추론 수준입니다. low, medium, high, xhigh, max, ultra 등의 지원 범위는 모델·클라이언트마다 다릅니다."
   },
   {
     "id": "q8",
-    "question": "Codex Cloud의 특징으로 올바른 것은?",
+    "question": "현재 Codex Cloud 작업을 시작할 때 필요한 것은?",
     "options": [
-      "로컬 머신에서만 실행되는 오프라인 모드입니다.",
-      "API 키를 통한 pay-per-token 방식을 지원합니다.",
-      "백그라운드 클라우드 작업과 GitHub/Slack 통합을 지원합니다.",
-      "오픈소스로 셀프 호스팅이 가능합니다."
+      "로컬 config.toml만 복사하면 모든 인증이 완료됩니다.",
+      "접근 가능한 게시된 Cloud environment와 해당 workspace 권한입니다.",
+      "모든 작업에 API 키 하나만 있으면 됩니다.",
+      "모델과 권한은 언제나 모든 계정에서 같습니다."
     ],
-    "answer": 2,
-    "explanation": "Codex Cloud는 백그라운드 클라우드 작업을 제공하며 GitHub, Slack과 통합됩니다. API Key는 CLI/SDK/IDE만 지원하며 Cloud는 미지원입니다."
+    "answer": 1,
+    "explanation": "Cloud는 별도 환경에서 실행됩니다. 새 환경은 설정·검증 결과를 검토하고 Publish를 마친 뒤 작업을 시작합니다."
   },
   {
     "id": "q9",
-    "question": "gpt-5.3-codex-spark 모델에 접근하려면 어떤 플랜이 필요합니까?",
+    "question": "gpt-5.3-codex-spark의 현재 상태는?",
     "options": [
-      "Free 플랜",
-      "Plus 플랜",
-      "ChatGPT Pro 플랜",
-      "Business 플랜"
+      "현재 모든 Free 계정의 기본 모델입니다.",
+      "ChatGPT Pro를 구매하면 퇴역 후에도 항상 쓸 수 있습니다.",
+      "2026-09-14에 퇴역했습니다.",
+      "API 키를 지우면 다시 활성화됩니다."
     ],
     "answer": 2,
-    "explanation": "gpt-5.3-codex-spark는 즉각 반복에 특화된 모델로, ChatGPT Pro 플랜 전용입니다. Pro $100/mo 이상에서 접근할 수 있습니다."
+    "explanation": "Spark는 퇴역했으므로 저장된 설정·custom agent·스크립트의 선택값을 현재 계정에 제공되는 모델로 바꿉니다."
   },
   {
     "id": "q10",
-    "question": "Codex의 세션 히스토리가 저장되는 파일 경로는?",
+    "question": "history.jsonl과 대화 rollout 기록의 관계는?",
     "options": [
-      "~/.codex/sessions/history.db",
-      "~/.codex/history.jsonl",
-      "~/.codex/log/history.log",
-      "~/.codex/cache/sessions.json"
+      "history.jsonl이 모든 로그·대화·인증 기록을 포함합니다.",
+      "history.persistence를 none으로 하면 서버 기록도 모두 삭제됩니다.",
+      "세션마다 항상 <ID>/history.jsonl 하나만 있습니다.",
+      "입력 이력과 저장 대화는 구분하며 내부 파일 구조를 고정하지 않습니다."
     ],
-    "answer": 1,
-    "explanation": "Codex의 세션 히스토리는 ~/.codex/history.jsonl에 JSONL 형식으로 저장됩니다. 세션 파일 자체는 ~/.codex/sessions/ 디렉토리에 있습니다."
+    "answer": 3,
+    "explanation": "history 설정을 모든 대화·로그 저장의 단일 스위치로 간주하지 않습니다. 세션 재개는 공식 명령으로, 비대화형 rollout 미저장은 --ephemeral로 다룹니다."
   },
   {
     "id": "q11",

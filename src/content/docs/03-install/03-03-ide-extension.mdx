@@ -10,12 +10,12 @@ prerequisites:
   - "Codex CLI 설치 및 인증 완료"
 estimated_minutes: 20
 references:
-  - title: "Codex IDE Extension"
-    url: "https://developers.openai.com/codex/ide"
-    accessed: "2026-05-01"
-  - title: "Codex Config Reference"
-    url: "https://developers.openai.com/codex/config-reference"
-    accessed: "2026-05-01"
+  - title: "Codex IDE extension"
+    url: "https://learn.chatgpt.com/docs/codex/ide"
+    accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-23"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -50,7 +50,7 @@ code --install-extension openai.chatgpt
 
 ## JetBrains 통합
 
-IntelliJ IDEA, PyCharm, WebStorm 등 JetBrains IDE에서는 **AI Chat을 열어 Codex를 선택** 합니다. Marketplace에서 이름이 비슷한 플러그인을 임의로 설치하기보다, IDE의 AI Chat과 [공식 IDE 안내](https://developers.openai.com/codex/ide)를 기준으로 현재 사용할 수 있는 통합을 확인하세요.
+IntelliJ IDEA, PyCharm, WebStorm 등 JetBrains IDE에서는 **AI Chat을 열어 Codex를 선택** 합니다. Marketplace에서 이름이 비슷한 플러그인을 임의로 설치하기보다, IDE의 AI Chat과 [공식 IDE 안내](https://learn.chatgpt.com/docs/codex/ide)를 기준으로 현재 사용할 수 있는 통합을 확인하세요.
 
 ## CLI 설정과 IDE 설정의 구분
 
@@ -58,7 +58,7 @@ IntelliJ IDEA, PyCharm, WebStorm 등 JetBrains IDE에서는 **AI Chat을 열어 
 
 ```toml
 # ~/.codex/config.toml 예시
-model = "gpt-5.4"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 ```
 
@@ -68,14 +68,12 @@ model_reasoning_effort = "medium"
 
 ## CLI의 file_opener 설정
 
-Codex가 파일을 열 때 사용할 에디터를 config.toml에 지정할 수 있습니다.
+Codex 출력의 파일 인용 링크를 열 때 사용할 URI scheme을 config.toml에 지정할 수 있습니다. 데스크톱 앱의 모든 파일 열기 동작을 바꾸는 설정은 아닙니다.
 
 ```toml
-# VS Code로 파일 열기
+# 아래 중 하나를 선택합니다.
 file_opener = "vscode"
-
-# 또는 Cursor
-file_opener = "cursor"
+# file_opener = "cursor"
 ```
 
 지원하는 값: `"vscode"`, `"vscode-insiders"`, `"windsurf"`, `"cursor"`, `"none"` 입니다. 기본값은 `"vscode"` 입니다.
