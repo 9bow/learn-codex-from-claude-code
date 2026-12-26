@@ -1,14 +1,14 @@
 ---
-title: 플러그인과 Agents SDK
-description: Codex 플러그인 배포 단위와 OpenAI Agents SDK로 Codex CLI를 오케스트레이션하는 방식을 소개합니다.
+title: 플러그인과 Codex SDK
+description: 플러그인 배포와 Codex SDK로 작업을 호출하는 방법을 살펴보고 여러 에이전트의 조율과 구분합니다.
 sidebar:
   order: 6
 learning_objectives:
   - "Codex plugin marketplace의 역할과 기본 구조를 설명할 수 있다"
   - "Skills와 plugins의 차이를 설명할 수 있다"
-  - "Codex CLI를 MCP 서버로 노출하고 OpenAI Agents SDK에서 호출하는 흐름을 이해할 수 있다"
+  - "Codex SDK와 OpenAI Agents SDK의 역할을 구분하고 통합 방식을 선택할 수 있다"
 prerequisites:
-  - "09-05 Codex를 MCP 서버로 노출하기"
+  - "09-05 MCP 서버 방식에서 SDK·app-server로 이전"
   - "Codex 기본 설치 완료"
 estimated_minutes: 30
 references:
@@ -21,6 +21,9 @@ references:
   - title: "Codex SDK"
     url: "https://learn.chatgpt.com/docs/codex-sdk"
     accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-05"
 ---
 
 ## Skills와 plugin 배포
@@ -90,6 +93,8 @@ with Codex() as codex:
 ```
 
 Python SDK는 Python 3.10 이상이 필요하며 게시된 SDK가 고정한 Codex runtime을 포함합니다. 현재 stable 설치와 prerelease 설치를 구분합니다.
+
+Codex 스레드를 프로그래밍 방식으로 실행하려면 위의 Codex SDK를 사용합니다. 여러 에이전트의 역할과 도구 호출, 작업 인계를 조율하는 [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents)는 별도 패키지입니다. 기존 연동이 `codex mcp-server`를 시작한다면 [09-05의 이전 경로](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/)부터 확인합니다.
 
 ## app-server와 CI
 

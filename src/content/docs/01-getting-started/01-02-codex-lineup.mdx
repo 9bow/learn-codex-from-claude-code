@@ -42,7 +42,7 @@ Codex는 다릅니다. 공식 Quickstart는 **App, IDE 확장, CLI, Cloud** 네 
 | **ChatGPT desktop app의 Codex** | 데스크톱 앱 | 프로젝트·병렬 작업·파일 검토 | 앱의 프로젝트·권한 설정 확인 |
 | **Codex IDE 확장** | VS Code 계열 / JetBrains 패널 | 에디터 내 AI 지원 | 사용자·프로젝트 설정을 확인 |
 | **Codex CLI** | `codex` (터미널) | 로컬 개발, CI/CD, 자동화 스크립트 | `~/.codex/config.toml` |
-| **Codex Cloud** | chatgpt.com/codex / CLI | 백그라운드 클라우드 작업, GitHub·Slack 통합 | 별도 클라우드 environment |
+| **Codex Cloud** | 웹, 데스크톱 앱, 모바일 | 백그라운드 클라우드 작업과 저장소 연동 | 별도 클라우드 environment |
 
 :::note[설정 범위]
 사용자 수준 설정은 `$CODEX_HOME/config.toml`, 신뢰한 저장소의 설정은 `.codex/config.toml`에서 관리합니다. 각 표면이 모든 설정·권한을 동일하게 공유한다고 가정하지 말고 현재 세션 상태를 확인하세요.
@@ -87,7 +87,7 @@ profile은 `$CODEX_HOME/<name>.config.toml` 파일을 `codex --profile <name>`�
 
 ### Codex Cloud
 
-로컬 환경 없이 클라우드에서 백그라운드로 작업을 실행합니다. GitHub 이슈나 Slack 메시지를 트리거로 Codex 에이전트를 자동 실행하는 통합이 포함됩니다.
+ChatGPT 계정으로 접근할 수 있는 별도 클라우드 환경에서 작업합니다. 로컬 API 키만으로 Cloud 사용 권한이 생기지 않습니다. GitHub, Slack 등과의 통합은 별도로 연결하고 권한을 확인합니다. 내 컴퓨터나 SSH 호스트에서 작업하려면 [Remote와 SSH 연결](/learn-codex-from-claude-code/08-desktop-app/08-05-cli-ide-app-sync/)을 확인하세요.
 
 ### ChatGPT 웹·모바일의 Codex
 

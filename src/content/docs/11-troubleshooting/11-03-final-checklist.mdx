@@ -25,6 +25,9 @@ references:
   - title: "Subagents"
     url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
     accessed: "2026-10-23"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-05"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -70,7 +73,7 @@ import Quiz from '../../../components/learning/Quiz';
   - Claude Code 전용 frontmatter 필드 제거 (`disable-model-invocation` 등)
   - `name`, `description` 필수 필드 유지
 - [ ] 스킬을 `~/.agents/skills/<name>/` 또는 `.agents/skills/<name>/`에 배치했다
-- [ ] `codex`에서 `/skills`로 스킬이 인식되는 것을 확인했다
+- [ ] 설치기로 추가한 스킬은 설치 로그에서 경로를 확인하고, `/skills`에서 인식되는지 확인했다
 
 ### 6. Hooks 이전
 
@@ -92,6 +95,8 @@ import Quiz from '../../../components/learning/Quiz';
 - [ ] `agents.enabled`와 `max_concurrent_threads_per_session`의 실제 한도를 확인했다
 - [ ] CI 환경(GitHub Actions 등)에서 `codex exec --json` 파이프라인을 테스트했다
 - [ ] 입력 이력과 대화 rollout 저장을 구분하고 필요한 resume·ephemeral 동작을 확인했다
+- [ ] Remote나 SSH를 쓴다면 실제 실행 호스트와 작업 디렉터리를 확인했다
+- [ ] Cloud 재사용 환경을 다시 게시했다면 새 작업에서 서비스 접근과 테스트를 확인했다
 
 ### 9. 팀 환경 (해당하는 경우)
 
@@ -108,6 +113,9 @@ import Quiz from '../../../components/learning/Quiz';
 - [ ] 기능 구현 요청에는 최소 검증 명령 또는 수동 확인 절차를 포함한다
 - [ ] 반복되는 팀 규칙은 `AGENTS.md`로 옮겼고, 반복되는 작업 절차는 Skill 후보로 정리했다
 
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-05"
 ---
 
 <ConceptCard title="마이그레이션 완료 후 검증 방법">

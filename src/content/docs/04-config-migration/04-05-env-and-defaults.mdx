@@ -22,6 +22,9 @@ references:
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
     accessed: "2026-12-26"
+  - title: "Configuration Reference"
+    url: "https://learn.chatgpt.com/docs/config-file/config-reference"
+    accessed: "2026-10-05"
 ---
 
 import Quiz from '../../../components/learning/Quiz';
@@ -83,7 +86,7 @@ max_concurrent_threads_per_session = 4
 
 ## Analytics와 이력
 
-`[analytics] enabled = false`는 CLI 분석·metric 수집을 끕니다. `telemetry = false`나 `CODEX_DISABLE_TELEMETRY`를 현재 공개 설정처럼 쓰지 않습니다. OTel export, 사용자 피드백, 제품 데이터 보존은 각각 별도 정책입니다. 이 한 설정이 모든 서버 측 데이터 처리를 중지하지 않습니다.
+`[analytics] enabled = false`는 해당 기기나 프로필의 분석과 기본 Statsig 지표 전송을 끕니다. 별도로 설정한 OTLP 지표 전송은 계속됩니다. `telemetry = false`나 `CODEX_DISABLE_TELEMETRY`를 현재 공개 설정처럼 쓰지 않습니다. OTel export, 사용자 피드백, 제품 데이터 보존은 각각 별도 정책입니다. 이 한 설정이 모든 서버 측 데이터 처리를 중지하지 않습니다.
 
 `history.persistence`와 `history.max_bytes`는 로컬 이력 설정입니다. `none`만으로 대화 rollout과 로그 전체의 저장이 중단된다고 단정하지 않습니다. 비대화형 대화 rollout을 보관하지 않으려면 `codex exec --ephemeral`을 사용합니다.
 
@@ -91,7 +94,7 @@ max_concurrent_threads_per_session = 4
 
 현재 `web_search` 값은 `cached`, `indexed`, `live`, `disabled`입니다. `indexed`는 검색 인덱스로 외부 접근을 제한하며 `disabled`는 검색 도구를 끕니다. 셸·MCP·앱의 네트워크는 별도 정책입니다.
 
-현재 hooks·goals·multi-agent는 기본 활성화된 stable 기능입니다. 공식 [기능 표](https://learn.chatgpt.com/docs/config-file/config-basic)에서 기억 기능(memories)은 안정 단계이며 기본값은 꺼짐입니다. `suppress_unstable_features_warning`은 경고 표시만 제어하고 기능을 안정화하지 않습니다.
+`codex features list`로 현재 설치의 기능 상태를 확인합니다. 현재 hooks·goals·multi-agent는 기본 활성화된 stable 기능입니다. 공식 [기능 표](https://learn.chatgpt.com/docs/config-file/config-basic)에서 기억 기능(memories)은 안정 단계이며 기본값은 꺼짐입니다. `suppress_unstable_features_warning`은 경고 표시만 제어하고 기능을 안정화하지 않습니다.
 
 설정 우선순위는 CLI, 프로젝트, 선택 profile, 사용자, cloud-managed 기본값, 시스템, 제품 기본값 순입니다. 환경 변수가 모든 설정을 덮는 보편적인 최상위 계층이라는 설명은 맞지 않습니다.
 

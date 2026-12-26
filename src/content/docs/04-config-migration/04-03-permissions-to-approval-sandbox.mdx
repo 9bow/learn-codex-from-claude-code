@@ -4,7 +4,7 @@ description: Claude Code의 permission rules를 Codex의 approval_policy와 sand
 sidebar:
   order: 3
 learning_objectives:
-  - "Claude Code의 allow/deny 규칙을 Codex의 approval_policy로 변환할 수 있다"
+  - "기존 권한 규칙에서 승인 정책, 샌드박스, 명령별 Rules를 나누어 설계할 수 있다"
   - "sandbox_mode의 세 가지 수준과 --yolo 플래그의 위험성을 설명할 수 있다"
 prerequisites:
   - "Claude Code permissions 설정 경험"
@@ -79,12 +79,14 @@ sandbox_mode = "workspace-write"
 
 `auto_review`는 검토 대상 요청을 별도 리뷰어가 평가하게 합니다. 승인된 workspace 작업 전체를 재검토하거나 sandbox를 넓히는 기능은 아닙니다. `user`를 선택하면 해당 승인 요청을 사용자가 검토합니다.
 
+Claude Code의 `auto`는 별도 분류기로 동작을 검토합니다. Codex의 `never`는 승인 요청을 생략하는 정책입니다. 두 기능을 서로 바꾸어 쓰지 않습니다. 구현 전 계획은 `/plan`으로 요청하되 파일 쓰기 자체를 막으려면 부모 세션의 권한도 제한합니다.
+
 ## 실제 이전 순서
 
 1. 기존 allow/ask/deny 규칙이 보호하던 명령·파일·서비스를 나눕니다.
 2. 부모 세션의 sandbox와 승인 정책을 정합니다.
 3. 명령별 정책은 `.codex/rules/*.rules`의 `prefix_rule()`로 작성합니다.
-4. 허용 사례와 거부 사례를 모두 시험하고 `/status`로 실제 권한을 확인합니다.
+4. 별도의 실습용 폴더에서 읽기 전용 분석, 허용한 파일의 편집, 범위 밖 쓰기와 네트워크 요청을 각각 시험합니다. 예상한 동작과 `/status`의 실제 권한을 비교합니다.
 
 하위 에이전트는 부모의 sandbox와 승인 정책을 상속합니다. custom agent 파일의 `sandbox_mode`로 별도의 읽기 전용 경계를 만든다고 가정하지 않습니다.
 

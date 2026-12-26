@@ -41,11 +41,11 @@
     "options": [
       "모든 프로젝트 지침보다 언제나 우선합니다.",
       "모든 하위 폴더의 AGENTS.md를 삭제합니다.",
-      "사용자 디렉터리의 일반 AGENTS.md 대신 선택됩니다.",
+      "Codex 홈의 일반 AGENTS.md 대신 선택됩니다.",
       "같은 디렉터리의 일반 파일과 반드시 합쳐집니다."
     ],
     "answer": 2,
-    "explanation": "override는 같은 디렉터리의 파일 선택 규칙입니다. 글로벌 다음에는 프로젝트 지침이 합쳐지므로 전역 최상위 권한 파일이라는 뜻이 아닙니다."
+    "explanation": "기본 Codex 홈은 ~/.codex입니다. 이 위치의 AGENTS.override.md는 같은 위치의 AGENTS.md를 대신합니다. 프로젝트 경로의 지침은 이후에 별도로 읽습니다."
   },
   {
     "id": "q5",
@@ -85,7 +85,7 @@
   },
   {
     "id": "q8",
-    "question": "Claude Code의 IDE 확장과 Codex IDE 확장이 공유하는 설정 파일은?",
+    "question": "Claude Code와 Codex에서 각각 쓰는 기본 사용자 설정 파일의 조합은?",
     "options": [
       "Claude Code: ~/.claude/settings.json / Codex: 별도 IDE 전용 설정",
       "Claude Code: ~/.claude/settings.json / Codex: ~/.codex/config.toml",
@@ -93,7 +93,7 @@
       "두 확장은 설정 파일을 공유하지 않고 IDE 내부에만 저장합니다."
     ],
     "answer": 1,
-    "explanation": "Claude Code의 IDE 확장은 ~/.claude/settings.json을 사용하고, Codex의 IDE 확장은 CLI와 동일한 ~/.codex/config.toml을 공유합니다. 이 점이 Codex의 큰 장점 중 하나입니다."
+    "explanation": "Claude Code는 ~/.claude/settings.json을 사용합니다. Codex IDE 확장과 CLI는 같은 로컬 환경에서 기본적으로 ~/.codex/config.toml을 사용합니다."
   },
   {
     "id": "q9",
@@ -130,5 +130,17 @@
     ],
     "answer": 1,
     "explanation": "on-request는 편집마다 사전 승인하는 설정이 아닙니다. 코드 변경 검토와 추가 권한 승인을 별도 절차로 운영합니다."
+  },
+  {
+    "id": "q12",
+    "question": "Claude Code에서 쓰던 명령을 Codex CLI로 옮길 때 옳은 판단은?",
+    "options": [
+      "두 도구에 같은 명령이 있으면 옵션과 권한 처리도 같다",
+      "Codex에서는 저장한 대화를 슬래시 명령으로 다시 열 수 없다",
+      "Codex에도 /init, /resume, /compact, /mcp가 있으므로 각 명령의 동작을 비교한다",
+      "Codex에는 대화 내용을 압축하는 명령이 없어 매번 새 대화를 연다"
+    ],
+    "answer": 2,
+    "explanation": "명령 이름이 같아도 생성하는 파일이나 결과, 필요한 권한이 다를 수 있습니다. 현재 CLI의 명령 목록과 도움말로 확인합니다."
   }
 ]

@@ -1,6 +1,6 @@
 ---
 title: Desktop App 설치 및 첫 실행
-description: macOS/Windows용 Codex Desktop App 설치, CLI 세션 연동, 스킬 UI 첫인상을 안내합니다.
+description: macOS, Windows와 Linux 미리 보기에서 ChatGPT 데스크톱 앱을 설치하고 Codex 세션과 스킬을 확인합니다.
 sidebar:
   order: 4
 learning_objectives:
@@ -22,19 +22,22 @@ references:
   - title: "Git worktrees"
     url: "https://learn.chatgpt.com/docs/environments/git-worktrees"
     accessed: "2026-12-26"
+  - title: "Codex CLI"
+    url: "https://learn.chatgpt.com/docs/codex/cli"
+    accessed: "2026-10-05"
 ---
 
 import Quiz from '../../../components/learning/Quiz';
 
 ## 현재 데스크톱 앱
 
-현재 Codex는 ChatGPT 데스크톱 앱에서 사용할 수 있습니다. 앱에서 ChatGPT 또는 Codex를 선택하며, ChatGPT 안에서는 Chat과 Work를 전환합니다. macOS·Windows 설치와 Linux preview를 공식 안내로 구분합니다.
+현재 Codex는 ChatGPT 데스크톱 앱에서 사용할 수 있습니다. 앱에서 ChatGPT 또는 Codex를 선택합니다. [Chat과 Work 통합](https://learn.chatgpt.com/docs/whats-new/chat-and-work)이 적용된 계정은 ChatGPT 대화에서 별도 모드 전환 없이 Work 도구를 쓸 수 있습니다. macOS·Windows 설치와 Linux preview를 공식 안내로 구분합니다.
 
 ## 설치와 로그인
 
 [데스크톱 앱 문서](https://learn.chatgpt.com/docs/app)에서 현재 다운로드 경로를 엽니다. Linux는 [배포판·아키텍처별 설치 안내](https://learn.chatgpt.com/docs/linux/linux-app)를 따릅니다. 임의의 macOS·Windows 최소 버전을 이 문서에 고정하지 않고 설치기의 요구사항을 확인합니다.
 
-앱을 열고 로그인한 뒤 프로젝트·폴더·대화 중 작업 위치를 선택합니다. API 키 로그인은 로컬 Codex 작업에 사용할 수 있지만 ChatGPT workspace·Cloud·OAuth 연결의 지원 범위가 다릅니다.
+Cloud를 사용할 계획이라면 ChatGPT 계정으로 로그인하고 해당 워크스페이스의 모델과 Cloud 접근 권한을 확인합니다. 프로젝트, 폴더, 대화 중 작업 위치를 선택합니다. API 키 로그인은 로컬 Codex 작업에 사용할 수 있지만 ChatGPT workspace·Cloud·OAuth 연결의 지원 범위가 다릅니다.
 
 ## 모델 선택
 
@@ -55,5 +58,7 @@ Skills 메뉴에서 스킬을 탐색·작성할 수 있습니다. 로컬 skill�
 예약 작업은 실행 위치를 먼저 정합니다. 로컬 프로젝트 작업은 컴퓨터와 앱이 켜져 있어야 합니다. 지원되는 웹 예약 작업은 별도의 클라우드 맥락에서 실행합니다.
 
 CLI·IDE·앱의 공통 설정은 로컬 Codex 계층을 따르지만 이미 실행 중인 대화나 다른 컴퓨터가 즉시 같은 상태가 되지는 않습니다. [08-05 연동](/learn-codex-from-claude-code/08-desktop-app/08-05-cli-ide-app-sync/)에서 재개와 원격 연결의 차이를 확인합니다.
+
+응답에 테스트 결과를 함께 적는 등 계속 적용하고 싶은 형식은 [협업 스타일 지침](/learn-codex-from-claude-code/07-daily-workflow/07-05-personality/)을 참고하여 `AGENTS.md`에 작성합니다.
 
 <Quiz client:load section="03" />

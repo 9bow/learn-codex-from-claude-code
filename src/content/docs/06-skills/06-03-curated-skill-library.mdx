@@ -17,6 +17,9 @@ references:
   - title: "Plugins"
     url: "https://learn.chatgpt.com/docs/plugins"
     accessed: "2026-10-23"
+  - title: "OpenAI skill installer"
+    url: "https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md"
+    accessed: "2026-12-26"
 ---
 
 ## 공식 카탈로그
@@ -33,7 +36,7 @@ Codex 프롬프트에 다음을 입력합니다. 셸 명령으로 실행하는 �
 $skill-installer linear
 ```
 
-설치 전 출처·라이선스·실행 스크립트·MCP 의존성을 확인합니다. installer가 선택한 실제 설치 위치와 `/skills` 목록을 확인하며 모든 설치가 프로젝트 `.agents/skills/`에 들어간다고 가정하지 않습니다.
+설치 전 출처·라이선스·실행 스크립트·MCP 의존성을 확인합니다. [공식 시스템 설치기](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md)의 기본 경로는 `$CODEX_HOME/skills/<name>`입니다. 설치 로그에 표시된 실제 폴더와 `SKILL.md`, `/skills` 목록을 확인합니다. 팀이 저장소에 공유하는 `.agents/skills/`와 구분하세요.
 
 현재 Codex는 skill 변경과 새 설치를 자동 감지합니다. 목록에 보이지 않으면 경로·frontmatter·비활성화 설정을 확인하고 Codex를 다시 시작합니다.
 
@@ -47,6 +50,6 @@ Claude Code 역시 plugin으로 skills를 배포할 수 있습니다. 두 제품
 
 ## Linear 같은 연결형 skill
 
-연결형 skill은 지침만 설치해도 서비스 권한이 자동 생기지 않습니다. 지원되는 OAuth 또는 토큰 흐름, MCP endpoint, plugin 연결을 확인합니다. 모든 Linear 연동에 `LINEAR_API_KEY`가 필수라는 가정도 피합니다.
+연결형 skill은 지침만 설치해도 서비스 권한이 자동 생기지 않습니다. `agents/openai.yaml`이 있다면 `dependencies.tools`에서 필요한 MCP 서버를 확인합니다. 지원되는 OAuth 또는 토큰 흐름, MCP endpoint, plugin 연결을 확인합니다. 모든 Linear 연동에 `LINEAR_API_KEY`가 필수라는 가정도 피합니다.
 
 실제 첫 호출은 읽기 전용 요청으로 시험하고 결과·권한·실패 메시지를 확인합니다. 연결 설정은 [05-03 MCP](/learn-codex-from-claude-code/05-feature-mapping/05-03-mcp-migration/)를 참고합니다.

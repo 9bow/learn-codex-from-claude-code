@@ -154,5 +154,17 @@
     ],
     "answer": 2,
     "explanation": "지원 모델에서는 두 명령이 같은 모드를 켭니다. 토큰 사용량이 늘 수 있으므로 종료 조건을 명시합니다."
+  },
+  {
+    "id": "q14",
+    "question": "config.toml의 [agents] 아래에서 하위 에이전트 도구 사용 여부를 정하는 키는?",
+    "options": [
+      "enabled",
+      "max_concurrent_threads_per_session",
+      "max_depth",
+      "description"
+    ],
+    "answer": 0,
+    "explanation": "[agents]에서 enabled = true가 기본값입니다. 도구를 사용할 수 있는지와 동시에 몇 개의 자식 스레드를 열 수 있는지는 별개입니다. 기능 설정과 상위 정책도 확인합니다."
   }
 ]

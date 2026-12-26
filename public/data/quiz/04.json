@@ -105,7 +105,7 @@
       "JSON의 approval: auto만 지원합니다."
     ],
     "answer": 1,
-    "explanation": "Rules는 Starlark 문법이며 allow, prompt, forbidden 결정을 사용합니다. 일반 이벤트 자동화 엔진은 아닙니다."
+    "explanation": "자연어 지침은 AGENTS.md에 적습니다. 명령 접두사에 대한 결정은 Starlark 문법의 .rules 파일에 prefix_rule로 작성하고 pattern과 decision을 지정합니다. 결정값은 allow, prompt, forbidden입니다."
   },
   {
     "id": "q10",

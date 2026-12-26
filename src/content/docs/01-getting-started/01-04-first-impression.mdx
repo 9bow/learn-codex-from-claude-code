@@ -20,6 +20,9 @@ references:
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
     accessed: "2026-12-26"
+  - title: "Codex CLI"
+    url: "https://learn.chatgpt.com/docs/codex/cli"
+    accessed: "2026-10-05"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -71,10 +74,10 @@ Claude Code에서 `CLAUDE.md` 가 에이전트에게 전달되는 지침 파일�
 
 <Compare>
   <Fragment slot="left">
-파일 위치 (우선순위 순):
+Claude Code에서 함께 읽는 지침 파일:
 1. `~/.claude/CLAUDE.md` (글로벌)
 2. `./CLAUDE.md` 또는 `./.claude/CLAUDE.md` (프로젝트)
-3. `./CLAUDE.local.md` (로컬 오버라이드)
+3. `./CLAUDE.local.md` (개인용 지침, Git 제외 여부 확인)
 
   </Fragment>
   <Fragment slot="right">
@@ -154,7 +157,7 @@ $skill-creator
 </Compare>
 
 <ConceptCard title="암시적 skill 호출이란?">
-Codex는 프롬프트 내용을 분석하여 관련 skill을 자동으로 호출할 수 있습니다. 예를 들어 "Linear 이슈를 만들어 줘"라고 하면 `$linear` skill이 description 매칭으로 자동 실행됩니다.
+Codex는 프롬프트 내용을 분석하여 관련 skill을 자동으로 호출할 수 있습니다. 예를 들어 "Linear 이슈를 만들어 줘"라는 요청에 맞는 스킬이 설치되어 있고 암시적 호출을 허용하면 해당 스킬을 선택할 수 있습니다. 실제 이슈를 등록하려면 연결과 쓰기 권한도 필요합니다.
 
 이 동작을 끄려면 해당 skill의 `agents/openai.yaml` 에 다음을 추가합니다:
 ```yaml

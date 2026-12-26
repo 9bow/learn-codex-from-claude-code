@@ -1,6 +1,6 @@
 # 용어 기준
 
-이 문서는 이 저장소에서 새로 사용하는 Codex·에이전트 작업 용어를 일관되게 쓰기 위한 기준입니다. 2026-12-26에 [terms.kr AI/ML 용어집](https://terms.kr/llms.txt)을 확인했으며, 아래 용어는 해당 PoC 용어집에 수록되어 있지 않아 이 저장소에서 정의합니다. `agent`는 용어집의 번역인 **에이전트**를 따릅니다.
+이 문서는 이 저장소에서 새로 사용하는 Codex·에이전트 작업 용어를 일관되게 쓰기 위한 기준입니다. 2026-12-26에 [terms.kr AI/ML 용어집](https://terms.kr/llms.txt)을 확인했으며, 용어집에서 `agent`는 **에이전트**, `context`는 **문맥**을 따릅니다. 제품 화면과 복합 용어에는 **컨텍스트**도 사용합니다. **모델 컨텍스트 프로토콜(MCP)**은 이미 수록된 용어로, 아래에는 비교를 위해 함께 적었습니다. 나머지는 용어집에서 찾을 수 없는 작업 용어입니다.
 
 제품명과 프로토콜명은 원문 대소문자를 유지하고, 처음 나올 때는 한국어와 영어를 함께 적습니다.
 
@@ -28,6 +28,9 @@
 | permission profile | 권한 프로필(permission profile) | 파일·네트워크 접근 경계를 이름으로 묶은 정책 | [Permissions](https://learn.chatgpt.com/docs/permissions) |
 | automatic approval review | 자동 승인 검토 | 검토 대상 승인 요청을 별도 리뷰어가 평가하는 흐름 | [Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference) |
 | input history | 입력 이력(input history) | 로컬 입력 탐색에 쓰는 이력. 전체 rollout·로그와 구분 | [Environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables) |
+| reusable environment | 재사용 환경(reusable environment) | 파일·도구·설정을 준비해 Publish한 뒤 새 Cloud 작업의 출발점으로 사용하는 환경 | [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments) |
+| network secret | 네트워크 비밀값(network secret) | 허용된 HTTPS 대상의 프록시 요청에서 실제 값으로 대체되는 비밀값 | [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments) |
+| hook trust | 훅 신뢰 검토(hook trust) | 실행할 비관리 훅의 정확한 정의를 검토하고 신뢰하는 절차 | [Hooks](https://learn.chatgpt.com/docs/hooks) |
 
 ## 표기 원칙
 

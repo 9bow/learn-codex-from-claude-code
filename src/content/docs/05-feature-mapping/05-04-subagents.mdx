@@ -16,6 +16,9 @@ references:
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-12-26"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-05"
 ---
 
 ## 하위 에이전트로 나눌 작업
@@ -49,6 +52,13 @@ Do not edit files.
 
 `name`, `description`, `developer_instructions`가 필수입니다. 모델은 계정에 제공되는 값으로 바꿉니다. Claude 모델·도구 목록·hooks 필드를 그대로 복사하지 않습니다.
 
+| Claude Code에서 확인할 항목 | Codex에서 옮길 곳 |
+| --- | --- |
+| 에이전트 이름과 용도 | TOML의 `name`, `description` |
+| 마크다운 본문 지침 | `developer_instructions` |
+| 모델과 추론 수준 | 실제 계정에서 확인한 `model`과 `model_reasoning_effort` |
+| `tools`로 지정한 도구 범위 | 부모 세션에서 사용 가능한 도구와 권한을 확인하고 역할별 작업 범위를 다시 정함 |
+
 ## 부모 권한을 상속한다
 
 하위 에이전트는 부모 턴의 sandbox와 승인 정책을 상속합니다. custom agent 파일에 `sandbox_mode`, `approval_policy`, `model_provider`, `mcp_servers`를 넣어 부모 설정을 바꿀 수 없습니다. "파일 수정 금지"는 역할 지침이며 별도 OS 격리가 아닙니다. 실제 읽기 전용 실행이 필요하면 부모 세션을 `read-only`로 시작합니다.
@@ -64,6 +74,8 @@ codex --sandbox read-only "reviewer를 사용해 변경을 검토해줘"
 enabled = true
 max_concurrent_threads_per_session = 4
 ```
+
+`[agents]`의 `enabled`는 하위 에이전트 도구를 켜는 설정으로 기본값은 `true`입니다. 생성되지 않으면 `agents.enabled`와 기능 설정인 `features.multi_agent`가 꺼져 있는지, 현재 호스트가 위임을 허용하는지 확인합니다. 이미 만들어진 자식으로 전환하는 명령과 새 역할에 작업을 요청하는 절차는 다릅니다.
 
 위 상한은 주 에이전트를 제외한 열린 자식 스레드 수입니다. 값을 생략하면 Codex가 기본값을 정합니다. `max_threads`는 이전 이름의 별칭입니다. `max_depth`는 현재 schema에서 V1 전용이며 V2는 무시합니다. `job_max_runtime_seconds`는 현재 공개 schema에 없습니다. 과거 한도가 현재 backend에도 적용된다고 가정하지 않습니다.
 

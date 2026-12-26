@@ -130,5 +130,29 @@
     ],
     "answer": 2,
     "explanation": "작업 중 Tab은 후속 메시지·슬래시 명령을 예약합니다. Enter는 현재 턴에 지시를 보내고 Ctrl+R은 입력 이력을 검색합니다."
+  },
+  {
+    "id": "q12",
+    "question": "CI에서 파일 쓰기 없이 검토하고 추가 권한을 묻지 않도록 명시한 명령은?",
+    "options": [
+      "codex -a on-request exec -s workspace-write \"review\"",
+      "codex -a never exec -s workspace-write \"review\"",
+      "codex -a never exec -s read-only \"review\"",
+      "codex -a on-request exec -s read-only \"review\""
+    ],
+    "answer": 2,
+    "explanation": "승인 요청은 상위 옵션 -a never로 끄고 파일 쓰기는 읽기 전용 샌드박스로 제한합니다. 필요한 권한이 없다면 명령이 실패할 수 있습니다."
+  },
+  {
+    "id": "q13",
+    "question": "Codex CLI의 기본 키 설정에서 작성하던 입력 초안 기록을 앞뒤로 탐색하려면?",
+    "options": [
+      "Ctrl+L",
+      "Shift+Tab",
+      "위쪽과 아래쪽 화살표 키",
+      "Tab"
+    ],
+    "answer": 2,
+    "explanation": "위아래 화살표 키로 초안을 다시 불러옵니다. Ctrl+R은 기록 검색에 쓰고, 키를 바꿨다면 현재 설정을 확인합니다."
   }
 ]

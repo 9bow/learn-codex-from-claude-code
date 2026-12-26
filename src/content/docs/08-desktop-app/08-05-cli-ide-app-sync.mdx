@@ -1,11 +1,11 @@
 ---
 title: CLI · IDE · Desktop App 동기화
-description: 세 가지 Codex 인터페이스가 설정과 세션을 공유하는 방법과 어디서든 작업을 이어받는 패턴을 익힙니다.
+description: 로컬 설정 공유와 Remote, SSH, Cloud, Work의 실행 위치 및 대화 재개 조건을 구분합니다.
 sidebar:
   order: 5
 learning_objectives:
   - "CLI·IDE 확장·Desktop App이 config.toml과 세션을 공유하는 구조를 설명할 수 있다"
-  - "codex resume으로 인터페이스를 넘나들며 작업을 이어가는 패턴을 적용할 수 있다"
+  - "같은 호스트에서 대화를 재개하고 Remote, SSH와 Cloud의 실행 위치를 구분할 수 있다"
 prerequisites:
   - "08-01 Desktop App 명령 센터 챕터 읽기"
   - "04 설정 마이그레이션 섹션 챕터 읽기 (선택)"
@@ -19,6 +19,15 @@ references:
     accessed: "2026-12-26"
   - title: "Authentication"
     url: "https://learn.chatgpt.com/docs/auth"
+    accessed: "2026-12-26"
+  - title: "Remote connections"
+    url: "https://learn.chatgpt.com/docs/remote-connections"
+    accessed: "2026-12-26"
+  - title: "Continue a chat across devices"
+    url: "https://learn.chatgpt.com/docs/use-chatgpt-for-work"
+    accessed: "2026-12-26"
+  - title: "Troubleshooting"
+    url: "https://learn.chatgpt.com/docs/reference/troubleshooting"
     accessed: "2026-12-26"
 ---
 
@@ -53,6 +62,20 @@ codex resume <SESSION_ID>
 `--last`는 기본적으로 현재 디렉터리의 가장 최근 대화 하나입니다. `--all`은 다른 디렉터리의 대화도 목록에 포함합니다. CLI의 `/app`는 지원되는 macOS·Windows 환경에서 현재 세션을 데스크톱 앱으로 이어가는 경로입니다.
 
 내부 저장 구조를 `<session-id>/history.jsonl`이라고 고정해 직접 읽거나 복사하지 않습니다. `history.persistence`는 로컬 이력 설정이며 모든 rollout 저장을 제어하는 단일 스위치가 아닙니다.
+
+## 어떤 컴퓨터에서 실행하는가
+
+휴대폰에 대화가 보여도 파일과 도구가 휴대폰으로 복사되지는 않습니다. 연결을 시작하기 전에 작업 디렉터리와 Git 상태, 사용할 계정과 권한을 확인합니다.
+
+| 연결 방식 | 작업이 실행되는 곳 | 확인할 점 |
+| --- | --- | --- |
+| Remote | 연결한 컴퓨터 | 그 컴퓨터의 파일, 인증, 브라우저와 로컬 도구를 사용합니다. 절전 상태이거나 앱이 닫히면 접근이 멈춥니다. |
+| SSH | 데스크톱 앱에서 선택한 SSH 호스트 | 해당 호스트에서 연 프로젝트의 경로, 도구와 접근 권한을 확인합니다. |
+| Codex Cloud | 작업별 클라우드 환경 | [기본 환경과 재사용 환경](/learn-codex-from-claude-code/09-advanced/09-03-codex-cloud/) 중 사용할 환경을 선택합니다. |
+
+[Remote와 SSH](https://learn.chatgpt.com/docs/remote-connections)는 연결된 호스트를 사용합니다. 반면 **Work Cloud**에서는 관리자가 **Allow local computer access**를 허용해야 로컬 파일을 쓸 수 있습니다. 기존 작업은 원래 설정을 유지하므로 데스크톱 앱에서 새 대화를 열고 필요한 폴더를 선택합니다. 같은 계정과 워크스페이스로 다른 기기에서 이어갈 수 있습니다.
+
+컴퓨터가 오프라인일 때 시작한 턴은 로컬 파일 없이 클라우드에서 진행될 수 있습니다. [파일 접근 문제 해결](https://learn.chatgpt.com/docs/reference/troubleshooting) 절차에 따라 컴퓨터와 앱을 다시 연결하고, 다음 요청에서 필요한 파일을 읽을 수 있는지 확인합니다. Work Local만 허용된 조직은 컴퓨터에서 작업합니다.
 
 ## 다른 컴퓨터로 연결
 

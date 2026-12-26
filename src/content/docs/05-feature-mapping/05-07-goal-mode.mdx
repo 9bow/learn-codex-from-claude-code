@@ -17,8 +17,12 @@ references:
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
     accessed: "2026-12-26"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-05"
 ---
 
+import Quiz from '../../../components/learning/Quiz';
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
 
 ## /goal은 무엇인가
@@ -106,3 +110,5 @@ codex features list
 - 현재 가용성은 `codex --version`, `codex features list`, 공식 Feature Maturity 문서로 확인합니다.
 - 먼저 `/plan`으로 불확실성을 줄이고, 범위·검증·중단 조건이 정해진 뒤 사용합니다.
 - 목표가 커지거나 위험한 권한이 필요해지면 요약 후 분할하고 사용자 검토로 돌아갑니다.
+
+<Quiz client:load section="05" />

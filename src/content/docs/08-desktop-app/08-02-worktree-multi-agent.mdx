@@ -4,7 +4,7 @@ description: Desktop App에서 Codex 관리 워크트리와 Handoff를 활용해
 sidebar:
   order: 2
 learning_objectives:
-  - "Codex Desktop App의 워크트리 격리가 멀티 에이전트 충돌을 막는 원리를 설명할 수 있다"
+  - "워크트리가 작업 파일을 분리하는 방식과 나중에 병합 충돌이 날 수 있는 이유를 설명할 수 있다"
   - "CLI git-worktree 와 Desktop App 워크트리의 관계를 설명할 수 있다"
 prerequisites:
   - "08-01 Desktop App 명령 센터 챕터 읽기"
@@ -13,10 +13,13 @@ estimated_minutes: 25
 references:
   - title: "Git worktrees"
     url: "https://learn.chatgpt.com/docs/environments/git-worktrees"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
     accessed: "2026-10-23"
+  - title: "Remote connections"
+    url: "https://learn.chatgpt.com/docs/remote-connections"
+    accessed: "2026-10-05"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -66,29 +69,31 @@ project/.git/worktrees/    ← 워크트리 관리 메타데이터
   **Desktop App 워크트리 격리**
   - 워크트리로 보낸 대화마다 독립 체크아웃
   - 같은 checkout의 동시 덮어쓰기를 줄임
-  - 로컬 git 워킹 트리에 영향 없음
+  - 작업 중 편집은 각 체크아웃에 따로 반영
   - Handoff로 로컬과 워크트리 사이에서 작업 이동
 
   </Fragment>
 </Compare>
 
-## 로컬 git에 영향 없음
+## 기존 수정 사항과 새 작업 구분하기
 
-워크트리에서 실행 중인 대화의 수정은 로컬 체크아웃의 `git status`에 바로 나타나지 않습니다. 다만 로컬에서 시작한 대화는 로컬 작업 트리를 직접 수정하므로, 모든 대화가 자동으로 격리된다고 가정하면 안 됩니다.
+앱에서 워크트리를 시작하면 선택한 브랜치의 커밋을 기준으로 별도 체크아웃을 만듭니다. 기본 상태는 브랜치에 연결되지 않은 `detached HEAD`입니다. 로컬 변경을 포함하는 시작점을 골랐다면 미커밋 수정도 적용됩니다. 이후의 편집은 각 체크아웃에 따로 쌓입니다.
 
-에이전트 작업이 완료된 후 diff를 검토하고 원하는 변경만 머지하거나 적용할 수 있습니다.
+작업 전후에 로컬과 워크트리 양쪽에서 다음 명령을 실행해 보세요. 이미 수정하던 파일과 에이전트가 새로 바꾼 파일을 구분할 수 있습니다.
 
 ```bash
-# 로컬 워킹 트리는 깨끗한 상태
-git status
-# → nothing to commit, working tree clean
-
-# Desktop App에서 에이전트 작업 완료 후
-# diff 검토 → 승인 → 로컬에 적용
+git worktree list
+git status --short
+git diff
+git diff --cached
 ```
 
+`git status --short`에서 `??`로 표시된 미추적 파일의 내용은 위 두 diff에 나오지 않으므로 별도로 검토합니다. 워크트리에서 커밋을 브랜치에 남기려면 **Create branch here**로 브랜치를 만듭니다. 대화와 코드를 로컬로 옮기려면 **Hand off**에서 **Local**을 선택하고, 변경을 합친 뒤 테스트합니다.
+
+Git이 무시하는 파일은 일반적으로 함께 이동하지 않습니다. 로컬 관리 워크트리를 만들 때 필요한 무시 파일만 `.worktreeinclude`에 지정할 수 있습니다. 무시된 `AGENTS.override.md`는 자동 복사되므로 적용되는 지침을 확인하고 비밀값이 든 파일은 복사 대상에 넣지 않습니다.
+
 :::tip[팁]
-Desktop App의 diff 검토 화면에서 변경 사항을 확인하고 "에디터에서 열기" 버튼으로 VS Code나 원하는 에디터에서 바로 열 수 있습니다. 검토 후 코멘트를 달고 부분 적용도 가능합니다.
+Desktop App의 diff 검토 화면에서 변경 사항을 확인하고 "에디터에서 열기" 버튼으로 VS Code나 원하는 에디터에서 바로 열 수 있습니다. 필요한 줄에 검토 의견을 남기고, 실제 반영 범위는 Git diff로 확인합니다.
 :::
 
 ## CLI git-worktree와의 관계
@@ -96,8 +101,8 @@ Desktop App의 diff 검토 화면에서 변경 사항을 확인하고 "에디터
 Desktop App의 워크트리 기능은 표준 `git worktree` 위에서 동작합니다. CLI에서 직접 worktree를 관리할 수도 있습니다.
 
 ```bash
-# 수동으로 worktree 생성
-git worktree add ../feature-branch feature/new-auth
+# 현재 커밋에서 새 브랜치와 워크트리 생성
+git worktree add -b feature/new-auth ../feature-branch HEAD
 
 # Codex CLI를 특정 worktree에서 실행
 cd ../feature-branch
@@ -123,7 +128,7 @@ Claude Code에는 `EnterWorktree` 도구가 있어 스크립트에서 워크트�
   **Codex Desktop App 워크트리**
   - 대화를 워크트리에서 시작하거나 Handoff로 이동
   - UI에서 로컬·워크트리 대화 관리
-  - 로컬 워킹 트리와 완전 분리
+  - 작업 파일은 분리하고 브랜치와 커밋 정보는 공유
   - 설정 없이 기본 지원
 
   </Fragment>

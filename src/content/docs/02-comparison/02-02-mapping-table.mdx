@@ -76,6 +76,8 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 | --- | --- |
 | Claude `auto` | Codex `auto_review`의 검토 범위와 정책을 별도 확인 |
 | Claude `plan` | Codex `/plan`과 부모 세션 권한을 함께 설정 |
+| Claude `/loop` | 일정에 맞춰 반복할 작업은 예약하고, 완료 기준까지 같은 대화를 이어갈 때는 `/goal`을 검토 |
+| Claude `/memory` | 팀 지침은 `AGENTS.md`에 작성하고 자동 기억은 `/memories`에서 별도로 확인 |
 | `Bash(...)` 권한 패턴 | Codex `.rules`의 명령 prefix와 sandbox를 따로 설계 |
 | `${TOKEN}` 환경 변수 보간 | stdio는 `env_vars`, HTTP는 `bearer_token_env_var` 사용 |
 | `codex mcp-server` 통합 | 제거된 명령. Codex SDK 또는 app-server로 전환 |

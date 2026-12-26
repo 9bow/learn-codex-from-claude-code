@@ -77,13 +77,14 @@ trust_level = "trusted"
 
 ## Skills와 하위 에이전트
 
-skill은 현재 디렉터리부터 저장소 루트까지의 `.agents/skills/`, 사용자 `~/.agents/skills/` 등에서 발견됩니다. `/skills` 목록, 필수 frontmatter, 비활성화 경로를 확인합니다. `[[skills.config]] path`는 실제 `SKILL.md` 경로를 사용합니다.
+시스템 설치기로 추가했다면 설치 로그와 `$CODEX_HOME/skills/` 아래의 실제 위치를 먼저 확인합니다. 직접 작성한 skill은 현재 디렉터리부터 저장소 루트까지의 `.agents/skills/`, 사용자 `~/.agents/skills/` 등에서 발견됩니다. `/skills` 목록, 필수 frontmatter, 비활성화 경로를 확인합니다. `[[skills.config]] path`는 실제 `SKILL.md` 경로를 사용합니다.
 
 자식 생성이 안 되면 `features.multi_agent`, `agents.enabled`, `agents.max_concurrent_threads_per_session`을 확인합니다. custom agent의 `sandbox_mode`는 부모 권한을 대체하지 않습니다.
 
 ## 진단 기록
 
 ```bash
+codex --version
 codex doctor
 ```
 

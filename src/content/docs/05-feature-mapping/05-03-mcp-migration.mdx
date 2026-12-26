@@ -16,6 +16,9 @@ references:
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-10-23"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-05"
 ---
 
 ## stdio와 HTTP를 먼저 구분한다
@@ -84,10 +87,11 @@ disabled_tools = ["delete_item"]
 
 ```bash
 codex mcp list
-codex mcp get openaiDeveloperDocs
+# 아직 설정에 없는 경우에만 등록
 codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp
+codex mcp get openaiDeveloperDocs
 ```
 
-대화 안에서는 `/mcp verbose`로 상태를 확인합니다. 프로젝트 `.codex/config.toml`의 서버는 프로젝트 신뢰와 조직 allowlist를 함께 따릅니다.
+설치 버전에서 제공하는 플래그는 `codex mcp --help`로 확인하고 대화 안에서는 `/mcp verbose`로 상태를 점검합니다. 팀에 등록 정보를 공유할 때는 설정에 필요한 환경 변수 이름만 적고 실제 토큰은 커밋하지 않습니다. 프로젝트 `.codex/config.toml`의 서버는 프로젝트 신뢰와 조직 allowlist를 함께 따릅니다.
 
 `codex mcp`는 외부 MCP 서버를 사용하는 클라이언트 관리 명령입니다. 제거된 `codex mcp-server`는 사용하지 않습니다. Codex 자체를 통합하는 새 구현은 [09-05 app-server](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/)를 참고합니다.

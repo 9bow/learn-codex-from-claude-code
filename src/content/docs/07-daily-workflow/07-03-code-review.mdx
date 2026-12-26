@@ -19,6 +19,9 @@ references:
   - title: "Subagents"
     url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
     accessed: "2026-10-23"
+  - title: "Non-interactive mode"
+    url: "https://learn.chatgpt.com/docs/non-interactive-mode"
+    accessed: "2026-10-05"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -121,6 +124,9 @@ approvals_reviewer = "auto_review"
 Claude Code에서는 다음과 같은 에이전트 파일을 직접 작성했습니다.
 
 ```markdown
+  - title: "Non-interactive mode"
+    url: "https://learn.chatgpt.com/docs/non-interactive-mode"
+    accessed: "2026-10-05"
 ---
 name: code-reviewer
 description: 코드 품질과 보안을 검토합니다
@@ -128,6 +134,9 @@ model: claude-opus-4-6
 tools:
   - Read
   - Bash
+  - title: "Non-interactive mode"
+    url: "https://learn.chatgpt.com/docs/non-interactive-mode"
+    accessed: "2026-10-05"
 ---
 변경된 파일을 읽고 다음을 검토하세요:
 1. 보안 취약점

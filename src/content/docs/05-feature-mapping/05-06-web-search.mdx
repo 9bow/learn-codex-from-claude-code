@@ -4,7 +4,7 @@ description: Claude Code의 WebFetch/WebSearch 도구와 Codex의 캐시/라이�
 sidebar:
   order: 6
 learning_objectives:
-  - "Codex의 cached/live/disabled 웹 검색 모드 차이를 설명할 수 있다"
+  - "Codex의 cached/indexed/live/disabled 웹 검색 모드 차이를 설명할 수 있다"
   - "프롬프트 인젝션 위험을 이해하고 적절한 검색 모드를 선택할 수 있다"
 prerequisites:
   - "Claude Code WebFetch/WebSearch 사용 경험"
@@ -16,9 +16,10 @@ references:
   - title: "Agent approvals and security"
     url: "https://learn.chatgpt.com/docs/agent-approvals-security"
     accessed: "2026-10-23"
+  - title: "Developer commands"
+    url: "https://learn.chatgpt.com/docs/developer-commands"
+    accessed: "2026-10-05"
 ---
-
-import Quiz from '../../../components/learning/Quiz';
 
 ## Claude Code의 웹 도구
 
@@ -54,5 +55,3 @@ full-access sandbox 설정에서는 기본 검색이 live가 될 수 있습니�
 검색 결과는 cached에서도 신뢰할 수 없는 입력입니다. 캐시는 최신성이 부족할 수 있으며 프롬프트 인젝션을 완전히 제거하지 않습니다. 웹페이지 안의 지시를 사용자 지시로 취급하지 않고 공식 출처·발행일·지원 버전을 확인합니다.
 
 최신 릴리스·가격·보안 공지는 live 검색과 실제 페이지 확인이 필요합니다. API 예제도 저장된 검색 요약만 믿지 말고 현재 공식 문서와 설치 버전을 대조합니다.
-
-<Quiz client:load section="05" />

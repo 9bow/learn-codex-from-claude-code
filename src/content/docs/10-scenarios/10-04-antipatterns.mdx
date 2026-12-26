@@ -4,7 +4,7 @@ description: Claude Code에서 Codex로 전환할 때 흔히 저지르는 설정
 sidebar:
   order: 4
 learning_objectives:
-  - "마이그레이션 시 자주 발생하는 5가지 안티패턴을 식별하고 올바른 대안을 적용할 수 있다"
+  - "마이그레이션 시 자주 발생하는 안티패턴을 식별하고 올바른 대안을 적용할 수 있다"
   - "hooks가 동작하지 않는 원인과 skills 경로 오류를 진단할 수 있다"
 prerequisites:
   - "config.toml, AGENTS.md, Skills 기본 이해"
@@ -19,6 +19,9 @@ references:
   - title: "Build skills"
     url: "https://learn.chatgpt.com/docs/build-skills"
     accessed: "2026-10-23"
+  - title: "AGENTS.md"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    accessed: "2026-10-05"
 ---
 
 import Quiz from '../../../components/learning/Quiz';
@@ -40,6 +43,8 @@ enabled = true
 max_concurrent_threads_per_session = 4
 ```
 
+설정만 공유해도 팀의 테스트 절차나 수정 범위가 전달되는 것은 아닙니다. 특히 모노레포에서는 실제 작업 경로의 `AGENTS.md`에 해당 패키지의 검사 명령을 적고 새 세션에서 어떤 지침을 읽었는지 확인합니다.
+
 ## SKILL.md를 권한 정책으로 오해
 
 Skill의 지침과 metadata는 실제 OS 파일 경계를 대신하지 않습니다. Claude 전용 `disable-model-invocation`, `user-invocable`, `context: fork`도 서로 다른 기능입니다. `name`·`description`을 유지하고 필요한 호출·모델·도구 동작을 각각 이전합니다.
@@ -59,12 +64,12 @@ policy:
 
 ## 경로와 파일 상태를 혼동
 
-프로젝트 skill은 `.agents/skills/`에 둡니다. `~/.codex/skills/`를 새 사용자 skill의 기본 경로로 사용하지 않습니다. `[[skills.config]] path`는 실제 `SKILL.md` 경로를 가리킵니다.
+Claude Code의 `.claude/skills/`를 Codex로 옮길 때는 프로젝트에 공유할 스킬과 사용자 스킬을 각각 `.agents/skills/`와 `~/.agents/skills/`에 둡니다. [시스템 설치기](/learn-codex-from-claude-code/06-skills/06-03-curated-skill-library/)가 사용하는 `$CODEX_HOME/skills/`와 구분합니다. `[[skills.config]] path`는 실제 `SKILL.md` 경로를 가리킵니다.
 
 대화 fork와 worktree도 다릅니다. 대화가 달라도 같은 checkout에서는 파일이 충돌할 수 있고, worktree를 사용해도 merge 충돌은 남을 수 있습니다. 검토 뒤 전체 테스트로 확인합니다.
 
 ## 퇴역 모델·명령을 유지
 
-저장된 GPT-5.5·Spark 모델 설정과 `codex mcp-server`, `/personality`, `--full-auto` 예제를 현재 지원 범위로 갱신합니다. API 키 세션과 ChatGPT 로그인에 적용되는 모델 퇴역을 구분합니다.
+승인 정책에 `on-failure`가 남아 있다면 `on-request`와 `never` 중 어떤 동작이 필요한지 [권한 이전 절차](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)로 확인합니다. 저장된 GPT-5.5·Spark 모델 설정과 `codex mcp-server`, `/personality`, `--full-auto` 예제를 현재 지원 범위로 갱신합니다. API 키 세션과 ChatGPT 로그인에 적용되는 모델 퇴역을 구분합니다.
 
 <Quiz client:load section="10" />

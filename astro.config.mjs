@@ -8,7 +8,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://9bow.github.io',
   base: '/learn-codex-from-claude-code',
-  markdown: { gfm: true },
   integrations: [
     starlight({
       head: [
@@ -38,7 +37,7 @@ export default defineConfig({
         { label: '05. 핵심 기능 매핑', items: [{ autogenerate: { directory: '05-feature-mapping' } }] },
         { label: '06. Skills 마이그레이션', items: [{ autogenerate: { directory: '06-skills' } }] },
         { label: '07. 일상 워크플로우', items: [{ autogenerate: { directory: '07-daily-workflow' } }] },
-        { label: '08. ChatGPT Desktop App', items: [{ autogenerate: { directory: '08-desktop-app' } }] },
+        { label: '08. 데스크톱과 원격 작업', items: [{ autogenerate: { directory: '08-desktop-app' } }] },
         { label: '09. 고급 기능', items: [{ autogenerate: { directory: '09-advanced' } }] },
         { label: '10. 실전 시나리오', items: [{ autogenerate: { directory: '10-scenarios' } }] },
         { label: '11. 트러블슈팅 & 참고', items: [{ autogenerate: { directory: '11-troubleshooting' } }] },
