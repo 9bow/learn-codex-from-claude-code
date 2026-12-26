@@ -1,6 +1,6 @@
 # 용어 기준
 
-이 문서는 이 저장소에서 새로 사용하는 Codex·에이전트 작업 용어를 일관되게 쓰기 위한 기준입니다. 2026-08-28에 [terms.kr AI/ML 용어집](https://poc.terms.kr/llms.txt)을 확인했으며, 아래 용어는 해당 PoC 용어집에 수록되어 있지 않아 이 저장소에서 정의합니다. `agent`는 용어집의 번역인 **에이전트**를 따릅니다.
+이 문서는 이 저장소에서 새로 사용하는 Codex·에이전트 작업 용어를 일관되게 쓰기 위한 기준입니다. 2026-12-26에 [terms.kr AI/ML 용어집](https://terms.kr/llms.txt)을 확인했으며, 아래 용어는 해당 PoC 용어집에 수록되어 있지 않아 이 저장소에서 정의합니다. `agent`는 용어집의 번역인 **에이전트**를 따릅니다.
 
 제품명과 프로토콜명은 원문 대소문자를 유지하고, 처음 나올 때는 한국어와 영어를 함께 적습니다.
 
@@ -20,6 +20,7 @@
 | scheduled task | 예약 작업(scheduled task) | 정해진 일정 또는 지원되는 앱 이벤트에 따라 실행하는 백그라운드 작업 | [Scheduled tasks](https://learn.chatgpt.com/docs/automations) |
 | long-running work | 장기 실행 작업(long-running work) | 여러 단계와 완료 기준을 두고 이어 가는 작업 | [Long-running work](https://learn.chatgpt.com/docs/long-running-work) |
 | Handoff | 핸드오프(Handoff) | 작업 스레드를 Local 환경과 Worktree 환경 사이에서 옮기는 기능 | [Worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) |
+| Persistent mode | 지속 모드(Persistent mode) | 지원 모델이 중간 피드백을 반영하며 여러 단계의 작업을 계속 수행하는 모드 | [Long-running work](https://learn.chatgpt.com/docs/long-running-work) |
 | Goal mode | 목표 모드(Goal mode) | 목표와 완료 기준을 같은 스레드에서 관리하는 작업 흐름 | [Long-running work](https://learn.chatgpt.com/docs/long-running-work) |
 | app server | 앱 서버(app server) | Codex 앱·통합 클라이언트가 Codex 기능과 통신하도록 제공하는 서버 인터페이스 | [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) |
 | context pollution | 컨텍스트 오염(context pollution) | 중요한 요구사항이 불필요한 로그·중간 결과에 묻히는 현상 | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) |
@@ -27,8 +28,6 @@
 | permission profile | 권한 프로필(permission profile) | 파일·네트워크 접근 경계를 이름으로 묶은 정책 | [Permissions](https://learn.chatgpt.com/docs/permissions) |
 | automatic approval review | 자동 승인 검토 | 검토 대상 승인 요청을 별도 리뷰어가 평가하는 흐름 | [Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference) |
 | input history | 입력 이력(input history) | 로컬 입력 탐색에 쓰는 이력. 전체 rollout·로그와 구분 | [Environment variables](https://learn.chatgpt.com/docs/config-file/environment-variables) |
-
-Codex 제품 용어와 위 근거는 2026-10-23에 다시 대조했습니다. 앞의 용어집 확인일은 별도이며 이번 점검에서 그 용어집을 재조회하지 않았습니다.
 
 ## 표기 원칙
 

@@ -13,7 +13,7 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 - 11개 섹션
 - 58개 학습 챕터 + 홈 문서 1개
 - 11개 섹션별 퀴즈 JSON 데이터
-- Astro 6 + Starlight + React 기반
+- Astro 7 + Starlight + React 기반
 - Mermaid 다이어그램과 전환 흐름 컴포넌트 포함
 
 ## 커리큘럼
@@ -22,7 +22,7 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 2. 한눈에 보는 비교: 철학, 명령어, 파일, UI, 기능 매핑
 3. 설치와 인증: CLI, IDE 확장, ChatGPT 데스크톱 앱, ChatGPT 인증과 API 키 차이
 4. 설정 파일 마이그레이션: `settings.json`, `CLAUDE.md`, permissions, 환경 변수 전환
-5. 핵심 기능 매핑: 모델, slash commands, MCP, subagents, hooks, web search, goal mode
+5. 핵심 기능 매핑: 모델, slash commands, MCP, subagents, hooks, web search, 목표 모드와 지속 모드
 6. Skills 마이그레이션: Claude Code Skills를 Codex Agent Skills로 변환
 7. 일상 워크플로우: 코드 작성, 디버깅, 리뷰, CI, 프롬프팅 습관, best practices
 8. ChatGPT Desktop App: projects, worktree, 예약 작업, thread context
@@ -31,6 +31,8 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 11. 트러블슈팅 & 참고: 흔한 문제, 공식 리소스, 최종 점검표
 
 ## 로컬 개발
+
+Node.js 22.23.4 이상과 pnpm 10을 사용합니다.
 
 ```bash
 pnpm install
@@ -61,4 +63,4 @@ pnpm build
 - 이미지 자산: `src/assets/`, `public/images/`
 - 사이트 설정: `astro.config.mjs`
 
-콘텐츠 점검일: 2026-10-23. 공식 OpenAI 문서로 모델 퇴역, 권한·Rules, hooks 신뢰, import, SDK와 124개 퀴즈를 대조했습니다.
+2026-12-26에 58개 챕터와 퀴즈 125문항을 점검하고 모델 전환, 지속 모드, 기억 기능과 사이트 도구 권한을 갱신했습니다.

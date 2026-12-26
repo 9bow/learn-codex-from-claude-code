@@ -13,13 +13,13 @@ estimated_minutes: 25
 references:
   - title: "Models"
     url: "https://learn.chatgpt.com/docs/models"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
   - title: "Pricing"
     url: "https://learn.chatgpt.com/docs/pricing"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -28,7 +28,7 @@ import Compare from '../../../components/learning/Compare.astro';
 
 Claude Code에서 넘어올 때 `opus = 고성능`, `sonnet = 균형`, `haiku = 경량`처럼 모델을 단순 대응시키고 싶을 수 있습니다. 그러나 Codex의 모델명, 제공 표면, 사용 한도는 계정·플랜·API 프로젝트·클라이언트 버전에 따라 바뀝니다. 한 번 만든 고정 대응표는 빠르게 낡습니다.
 
-Codex CLI에서는 `/model`로 현재 세션에서 선택할 수 있는 모델과 추론 수준을 확인합니다. 명령줄에서는 `codex --help`와 현재 세션 상태를 함께 확인합니다. 2026-10-23 공식 문서는 복잡한 작업에 GPT-6.1 Sol, 반복 작업에 GPT-6 Luna, 가장 어려운 작업에 GPT-6 Astra를 안내합니다. 이것이 모든 계정의 같은 기본값이라는 뜻은 아닙니다.
+Codex CLI에서는 `/model`로 현재 세션의 모델과 추론 수준을 확인합니다. [공식 모델 안내](https://learn.chatgpt.com/docs/models)는 일상적인 코드 편집에 GPT-6.2 Sol, 여러 단계의 복잡한 문제에 GPT-6.3 Astra, 반복적인 분류에 Luna를 제안합니다.
 
 ```text
 작업 난이도 · 허용 시간 · 비용/사용 한도
@@ -53,7 +53,7 @@ model_reasoning_effort = "medium"
 
 ```bash
 # 현재 선택 가능한 값은 /model에서 확인한 뒤 사용합니다.
-codex --model gpt-6.1-sol -c model_reasoning_effort='"high"' \
+codex --model gpt-6.2-sol -c model_reasoning_effort='"high"' \
   "변경 범위와 테스트 기준을 지키며 이 모듈을 검토해줘"
 ```
 
@@ -66,9 +66,9 @@ codex --model gpt-6.1-sol -c model_reasoning_effort='"high"' \
 
 ## 현재 모델과 높은 추론 수준
 
-GPT-6.1 Sol은 출시 rollout의 플랜·클라이언트·관리자 허용을 확인합니다. Free·Go는 출시 대상에 포함되지 않으며 Enterprise·Edu는 관리자 활성화가 필요합니다.
+예를 들어 오류가 난 테스트 한 건을 고치는 작업이라면 먼저 Sol로 재현해 봅니다. 여러 서비스의 변경 이력을 함께 분석해야 한다면 Astra를 검토합니다. 두 경우 모두 같은 테스트를 실행해 결과와 사용량을 비교합니다.
 
-`max`는 선택한 모델이 더 오래 추론하는 설정이고 `ultra`는 하위 에이전트를 활용하는 흐름입니다. Luna는 Max까지 지원하고 Ultra는 지원하지 않습니다. Astra의 UI Light는 설정값 `low`에 대응합니다. 지원 수준은 `/model`의 More reasoning 메뉴에서 확인합니다.
+Ultra 모드는 하위 에이전트에 독립적인 일을 나눠 맡깁니다. 앞 단계의 검증 결과가 있어야 다음 단계로 갈 수 있다면 [지속 모드](https://learn.chatgpt.com/docs/long-running-work)를 검토합니다. 실제 지원 여부는 모델 선택기에서 확인합니다.
 
 GPT-5.5는 2026-10-14에 ChatGPT 로그인 Codex에서 퇴역했지만 API 키 세션은 영향을 받지 않습니다. Spark는 2026-09-14 퇴역했고 GPT-5.4·mini도 ChatGPT 로그인에서 퇴역했으므로 저장된 예제를 함께 정리합니다.
 

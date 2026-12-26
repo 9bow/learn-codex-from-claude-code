@@ -57,7 +57,7 @@
       "퇴역한 Spark를 항상 폴백으로 씁니다."
     ],
     "answer": 2,
-    "explanation": "2026-10-23 공식 문서는 GPT-6.1 Sol·Astra·Luna를 안내하지만 rollout, 관리자 정책, 인증 경로에 따라 실제 선택 범위가 다릅니다."
+    "explanation": "공식 모델 안내에 나온 GPT-6.2 Sol과 GPT-6.3 Astra도 관리자 정책, 플랜과 인증 경로에 따라 선택 범위가 다릅니다."
   },
   {
     "id": "q6",

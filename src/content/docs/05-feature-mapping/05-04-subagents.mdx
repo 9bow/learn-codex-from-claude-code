@@ -12,10 +12,10 @@ estimated_minutes: 25
 references:
   - title: "Subagents"
     url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
-    accessed: "2026-10-23"
+    accessed: "2026-12-26"
 ---
 
 ## 하위 에이전트로 나눌 작업
@@ -38,7 +38,7 @@ Claude Code의 `.claude/agents/<name>.md`는 Codex의 `.codex/agents/<name>.toml
 # .codex/agents/reviewer.toml
 name = "reviewer"
 description = "Review security and behavior regressions"
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
 Inspect the assigned diff and relevant tests.
