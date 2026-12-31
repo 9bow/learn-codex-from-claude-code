@@ -7,6 +7,7 @@ learning_objectives:
   - "Codex plugin marketplace의 역할과 기본 구조를 설명할 수 있다"
   - "Skills와 plugins의 차이를 설명할 수 있다"
   - "Codex SDK와 OpenAI Agents SDK의 역할을 구분하고 통합 방식을 선택할 수 있다"
+  - "Claude Agent SDK로 만든 코드를 Codex SDK로 옮길 때 권한과 설정 차이를 점검할 수 있다"
 prerequisites:
   - "09-05 MCP 서버 방식에서 SDK·app-server로 이전"
   - "Codex 기본 설치 완료"
@@ -20,7 +21,25 @@ references:
     accessed: "2026-10-23"
   - title: "Codex SDK"
     url: "https://learn.chatgpt.com/docs/codex-sdk"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
+  - title: "Codex Python SDK API reference"
+    url: "https://github.com/openai/codex/blob/main/sdk/python/docs/api-reference.md"
+    accessed: "2026-12-31"
+  - title: "Codex TypeScript SDK"
+    url: "https://github.com/openai/codex/tree/main/sdk/typescript"
+    accessed: "2026-12-31"
+  - title: "Claude Agent SDK overview"
+    url: "https://code.claude.com/docs/en/agent-sdk/overview"
+    accessed: "2026-12-31"
+  - title: "Claude Agent SDK sessions"
+    url: "https://code.claude.com/docs/en/agent-sdk/sessions"
+    accessed: "2026-12-31"
+  - title: "Claude Agent SDK permissions"
+    url: "https://code.claude.com/docs/en/agent-sdk/permissions"
+    accessed: "2026-12-31"
+  - title: "Migrate to Claude Agent SDK"
+    url: "https://code.claude.com/docs/en/agent-sdk/migration-guide"
+    accessed: "2026-12-31"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-10-05"
@@ -84,17 +103,47 @@ pip install openai-codex
 ```
 
 ```python
-from openai_codex import Codex, Sandbox
+from openai_codex import ApprovalMode, Codex, Sandbox
 
 with Codex() as codex:
-    thread = codex.thread_start(sandbox=Sandbox.read_only)
+    thread = codex.thread_start(
+        sandbox=Sandbox.read_only,
+        approval_mode=ApprovalMode.deny_all,
+    )
     result = thread.run("Explain the repository without edits.")
     print(result.final_response)
 ```
 
 Python SDK는 Python 3.10 이상이 필요하며 게시된 SDK가 고정한 Codex runtime을 포함합니다. 현재 stable 설치와 prerelease 설치를 구분합니다.
 
+`approval_mode`를 생략하면 새 스레드는 `auto_review`로 시작합니다. 이때 sandbox 밖의 권한 요청은 자동 리뷰어가 판단합니다. 읽기 전용 경계를 넘는 요청을 아예 막으려면 위 예제처럼 `deny_all`을 지정합니다.
+
 Codex 스레드를 프로그래밍 방식으로 실행하려면 위의 Codex SDK를 사용합니다. 여러 에이전트의 역할과 도구 호출, 작업 인계를 조율하는 [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents)는 별도 패키지입니다. 기존 연동이 `codex mcp-server`를 시작한다면 [09-05의 이전 경로](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/)부터 확인합니다.
+
+## Claude Agent SDK에서 옮길 때
+
+Claude Agent SDK도 Claude Code를 라이브러리로 실행하는 도구이므로 Codex SDK와 역할이 비슷합니다. 하지만 호출 방식과 권한 모델이 달라 import만 바꿔서는 동작하지 않습니다.
+
+| 점검할 항목 | Claude Agent SDK | Codex SDK |
+| --- | --- | --- |
+| TypeScript 패키지 | `@anthropic-ai/claude-agent-sdk` | `@openai/codex-sdk` |
+| Python 패키지 | `claude-agent-sdk` | `openai-codex` |
+| 작업 하나 실행 | `query()`가 보내는 메시지를 반복해서 읽음 | `thread.run()`의 최종 응답을 받음 |
+| 같은 대화 계속 | TypeScript는 `continue: true`, Python은 `ClaudeSDKClient` | 같은 thread에서 `run()`을 다시 호출 |
+| 저장한 대화 재개 | `resume`에 세션 ID 전달 | `resumeThread(id)` 또는 `thread_resume(id)` |
+| 권한 | `allowedTools`, `disallowedTools`, `permissionMode` | sandbox와 승인 정책 |
+| 실행 중 사용자 승인 | `canUseTool` 콜백 | [app-server의 승인 요청](/learn-codex-from-claude-code/09-advanced/09-05-codex-as-mcp-server/)으로 구현 |
+| 설정 덮어쓰기 | `settingSources`로 읽을 설정 파일 선택 | `config`, `configOverrides` 또는 `config_overrides` |
+
+특히 권한은 이름만 보고 대응시키지 않습니다.
+
+- `allowedTools`는 나열한 도구를 자동 승인하는 목록입니다. 목록에 없는 도구를 없애지는 않습니다. Codex SDK에서는 도구 목록 대신 `sandboxMode: "read-only"`처럼 실행 경계를 먼저 정합니다.
+- `bypassPermissions`를 쓰던 코드에 `danger-full-access`를 바로 넣지 않습니다. 필요한 쓰기 범위를 확인하고 `workspace-write`로 충분한지 시험합니다.
+- TypeScript Codex SDK는 작업 디렉터리가 Git 저장소인지 확인합니다. 저장소가 아닌 폴더를 쓰려면 `skipGitRepoCheck: true`를 명시합니다.
+
+두 SDK 모두 로컬 설정의 영향을 받습니다. Claude Agent SDK는 `settingSources`를 생략하면 사용자·프로젝트·로컬 설정을 읽습니다. CI처럼 같은 결과가 필요한 환경에서는 Codex 쪽도 모델, sandbox, 승인 정책을 코드에서 지정하고 별도 `CODEX_HOME`을 사용합니다.
+
+기존 코드가 `claude -p`를 하위 프로세스로 실행했다면 SDK보다 [`codex exec`](/learn-codex-from-claude-code/07-daily-workflow/07-04-noninteractive-ci/)로 옮기는 편이 간단할 수 있습니다.
 
 ## app-server와 CI
 

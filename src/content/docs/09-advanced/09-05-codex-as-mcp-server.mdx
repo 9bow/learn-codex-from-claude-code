@@ -13,19 +13,25 @@ estimated_minutes: 25
 references:
   - title: "Codex MCP server removal"
     url: "https://learn.chatgpt.com/docs/mcp-server"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "App server"
     url: "https://learn.chatgpt.com/docs/app-server"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Codex SDK"
     url: "https://learn.chatgpt.com/docs/codex-sdk"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Claude Code MCP"
     url: "https://code.claude.com/docs/en/mcp"
     accessed: "2026-10-23"
+  - title: "Claude Agent SDK permissions"
+    url: "https://code.claude.com/docs/en/agent-sdk/permissions"
+    accessed: "2026-12-31"
+  - title: "Claude Agent SDK overview"
+    url: "https://code.claude.com/docs/en/agent-sdk/overview"
+    accessed: "2026-12-31"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-10-05"
@@ -48,19 +54,26 @@ references:
 
 app-server는 MCP 서버가 아닙니다. JSON-RPC 기반 Codex 전용 인터페이스이므로 기존 MCP 클라이언트의 `args = ["mcp-server"]`를 `app-server`로 바꾸는 것만으로 호환되지 않습니다.
 
-공식 이전 문서는 `app-server` 명령이 experimental이며 프로덕션 워크로드를 지원하지 않는다고 명시합니다. 아래 예제는 로컬 통합 개발용입니다.
+공식 문서끼리 설명의 범위가 다릅니다. [MCP 서버 이전 문서](https://learn.chatgpt.com/docs/mcp-server)는 `app-server` 명령 전체를 experimental로 분류하고 프로덕션 워크로드를 지원하지 않는다고 적습니다. [app-server 문서](https://learn.chatgpt.com/docs/app-server)는 VS Code 확장이 쓰는 인터페이스로 소개하면서 WebSocket 전송과 일부 메서드를 experimental로 표시합니다. 제품에 넣기 전에는 더 엄격한 쪽을 기준으로 판단합니다. 아래 예제는 로컬 통합 개발용입니다.
 
 ## app-server 시작
 
 ```bash
-# stdio 전송
+# stdio 전송. --listen을 생략해도 같습니다.
 codex app-server --listen stdio://
 
 # 로컬 클라이언트 개발용 WebSocket
 codex app-server --listen ws://127.0.0.1:8080
 ```
 
-클라이언트는 초기 연결에서 `initialize` 요청과 `initialized` 알림을 보내고, `thread/start` 또는 `thread/resume` 뒤 `turn/start`로 작업을 시작합니다. 승인 요청·도구 결과·완료 알림도 처리해야 합니다. 전체 메시지 구조는 [app-server 문서](https://learn.chatgpt.com/docs/app-server)를 따릅니다.
+stdio에서는 한 줄에 JSON 메시지 하나를 주고받습니다. 클라이언트는 초기 연결에서 `initialize` 요청과 `initialized` 알림을 보내고, `thread/start` 또는 `thread/resume` 뒤 `turn/start`로 작업을 시작합니다. `initialize` 전에 보낸 요청은 `Not initialized` 오류로 거부됩니다. 승인 요청·도구 결과·완료 알림도 처리해야 합니다.
+
+메시지 구조는 CLI 버전에 따라 달라집니다. 설치한 버전에서 스키마를 만들어 클라이언트 코드와 맞춥니다.
+
+```bash
+codex app-server generate-ts --out ./schemas
+codex app-server generate-json-schema --out ./schemas
+```
 
 ```text
 통합 클라이언트
@@ -70,7 +83,25 @@ codex app-server --listen ws://127.0.0.1:8080
   ← item·turn 알림과 필요한 승인 요청
 ```
 
-외부 호스트에 노출할 때는 인증, TLS 또는 안전한 터널, 접근 제한을 먼저 구성합니다. 원격 제어 기능을 쓰는 것과 직접 프로토콜 클라이언트를 만드는 것은 별도 작업입니다.
+외부 호스트에 노출할 때는 인증, TLS 또는 안전한 터널, 접근 제한을 먼저 구성합니다. loopback이 아닌 주소에서 WebSocket을 열면 현재 기본값으로는 인증 없는 연결도 받습니다. 토큰을 명령줄에 직접 적지 말고 `--ws-auth capability-token --ws-token-file /absolute/path`처럼 파일로 전달합니다. 원격 제어 기능을 쓰는 것과 직접 프로토콜 클라이언트를 만드는 것은 별도 작업입니다.
+
+## 승인과 권한을 직접 처리할 때
+
+Claude Agent SDK의 `canUseTool` 콜백에서 사용자에게 묻던 흐름은 app-server의 승인 요청으로 옮깁니다. 서버가 클라이언트에 요청을 보내고, 클라이언트가 결정을 돌려주는 방식입니다.
+
+| 서버가 보내는 요청 | 클라이언트의 응답 |
+| --- | --- |
+| `item/commandExecution/requestApproval` | `accept`, `acceptForSession`, `decline`, `cancel` 등 |
+| `item/fileChange/requestApproval` | `accept`, `acceptForSession`, `decline`, `cancel` |
+| `item/permissions/requestApproval` | 요청한 권한 중 허용할 항목과 적용 범위 |
+
+모든 도구 호출이 이 요청을 거치지는 않습니다. `approvalPolicy`와 sandbox가 이미 허용한 작업은 묻지 않고 실행됩니다. 모든 호출을 검사해야 한다면 [hooks](/learn-codex-from-claude-code/05-feature-mapping/05-05-hooks/)와 sandbox를 함께 설계합니다.
+
+메서드마다 sandbox 적용 여부도 다릅니다. `command/exec`는 서버 sandbox 안에서 명령을 실행하지만, `thread/shellCommand`와 experimental인 `process/spawn`은 sandbox 밖에서 실행합니다. 뒤의 두 메서드는 사용자가 직접 요청한 명령에만 연결합니다.
+
+## 로그인 제공 조건
+
+app-server의 로그인 기능은 상용 서비스나 호스팅 서비스에 허용된 적이 없습니다. 공식 문서는 이런 제품에 별도 기능인 Sign in with ChatGPT를 안내하고, 로컬·오픈소스 앱에도 이전을 권장합니다. Claude 쪽에도 비슷한 제한이 있습니다. 사전 승인이 없으면 Agent SDK로 만든 제품에서 claude.ai 로그인을 제공할 수 없으므로 API 키 인증을 사용합니다.
 
 ## 기존 오케스트레이터 이전
 
@@ -82,4 +113,5 @@ Claude Code는 `claude mcp serve`를 지원합니다. 따라서 "Claude는 MCP �
 
 - Codex 자체의 MCP 서버 명령은 제거되었습니다.
 - 새 통합은 Codex SDK, app-server, `codex exec` 중 목적에 맞게 선택합니다.
+- 사용자에게 승인을 받는 화면은 app-server의 승인 요청으로 구현합니다.
 - 외부 MCP 서버를 사용하는 Codex 클라이언트 기능은 계속 별도로 제공됩니다.

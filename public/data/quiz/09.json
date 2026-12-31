@@ -166,5 +166,17 @@
     ],
     "answer": 1,
     "explanation": "목적지가 허용된 HTTPS 서비스인지 확인합니다. 프로그램이 원래 값을 직접 읽는 환경 변수와 전달 방식이 다릅니다."
+  },
+  {
+    "id": "q15",
+    "question": "Claude Agent SDK에서 allowedTools에 Read와 Grep만 넣어 실행하던 검토 작업을 Codex SDK로 옮길 때 먼저 정할 것은?",
+    "options": [
+      "같은 이름의 allowedTools 옵션에 목록을 그대로 복사한다",
+      "읽기 전용 sandbox와 추가 권한 요청을 처리할 승인 정책을 정한다",
+      "danger-full-access를 지정하고 프롬프트에 수정 금지라고 적는다",
+      "패키지 import만 바꾸면 같은 권한이 적용된다"
+    ],
+    "answer": 1,
+    "explanation": "allowedTools는 나열한 도구를 자동 승인하는 목록이며 다른 도구를 없애지 않습니다. Codex SDK에서는 sandbox로 실행 경계를 정하고 승인 정책을 함께 지정합니다. Python SDK는 approval_mode를 생략하면 auto_review로 시작합니다."
   }
 ]
