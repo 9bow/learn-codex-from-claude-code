@@ -11,7 +11,7 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 ## 구성
 
 - 11개 섹션
-- 58개 학습 챕터 + 홈 문서 1개
+- 59개 학습 챕터 + 홈 문서 1개
 - 11개 섹션별 퀴즈 JSON 데이터
 - Astro 7 + Starlight + React 기반
 - Mermaid 다이어그램과 전환 흐름 컴포넌트 포함
@@ -22,7 +22,7 @@ Claude Code에 익숙한 사용자가 OpenAI Codex CLI, IDE 확장, ChatGPT 데�
 2. 한눈에 보는 비교: 철학, 명령어, 파일, UI, 기능 매핑
 3. 설치와 인증: CLI, IDE 확장, ChatGPT 데스크톱 앱, ChatGPT 인증과 API 키 차이
 4. 설정 파일 마이그레이션: `settings.json`, `CLAUDE.md`, permissions, 환경 변수 전환
-5. 핵심 기능 매핑: 모델, slash commands, MCP, subagents, hooks, web search, 목표 모드와 지속 모드
+5. 핵심 기능 매핑: 모델, slash commands, MCP, subagents, hooks, web search, 목표 모드와 지속 모드, 사용량·요금·속도
 6. Skills 마이그레이션: Claude Code Skills를 Codex Agent Skills로 변환
 7. 일상 워크플로우: 코드 작성, 디버깅, 리뷰, CI, 프롬프팅 습관, best practices
 8. 데스크톱과 원격 작업: 프로젝트, 워크트리, 예약 작업, 대화 이력과 Remote, SSH, Work의 실행 위치
@@ -65,6 +65,8 @@ pnpm build
 
 ## 콘텐츠 점검 기록
 
-2026-12-26에 58개 챕터와 퀴즈 139문항을 점검했습니다. 모델 전환, 지속 모드, 기억 기능과 사이트 도구 권한을 갱신하고 원격 호스트와 Cloud에서의 실행 위치, 환경 게시와 훅 신뢰 절차를 보완했습니다.
+2026-12-31에 본문을 다시 읽고 Codex CLI 0.180.0과 현재 공식 문서를 기준으로 갱신했습니다. 현재 59개 챕터와 퀴즈 142문항입니다. 사용량과 속도 장을 추가하고 권한 프로필, 관리 설정, skill 초기 목록, 훅 입력, 코드 리뷰와 워크트리 비교를 고쳤습니다.
+
+2026-12-26에는 모델 전환, 지속 모드, 기억 기능과 사이트 도구 권한을 갱신하고 원격 호스트와 Cloud에서의 실행 위치, 환경 게시와 훅 신뢰 절차를 보완했습니다.
 
 [10월 원고 검토 기록](docs/content-audit-2026-10-05.md)에는 당시의 장별 판단과 확인한 출처가 있습니다. 현재 용어 표기는 [TERMS.md](TERMS.md)를 참고하세요.

@@ -1,7 +1,7 @@
 [
   {
     "id": "q1",
-    "question": "일회성 추론 수준 설정으로 맞는 것은?",
+    "question": "대화형 codex를 실행하면서 추론 수준을 한 번만 바꾸는 명령은?",
     "options": [
       "codex --effort high \"task\"",
       "codex --reasoning high \"task\"",
@@ -9,7 +9,7 @@
       "codex --think-level high \"task\""
     ],
     "answer": 2,
-    "explanation": "현재 공개 설정은 model_reasoning_effort이며 -c에 TOML 값을 전달할 수 있습니다. interactive CLI의 /model에서도 지원 수준을 고릅니다."
+    "explanation": "대화형 codex에서는 -c에 TOML 값을 전달하거나 /model에서 고릅니다. --effort는 codex exec와 codex review의 플래그이며 CLI 0.180.0의 대화형 실행에서는 오류가 납니다. -c는 도움말에 사용 중단 예정으로 표시됩니다."
   },
   {
     "id": "q2",
@@ -166,5 +166,41 @@
     ],
     "answer": 0,
     "explanation": "[agents]에서 enabled = true가 기본값입니다. 도구를 사용할 수 있는지와 동시에 몇 개의 자식 스레드를 열 수 있는지는 별개입니다. 기능 설정과 상위 정책도 확인합니다."
+  },
+  {
+    "id": "q15",
+    "question": "GPT-6.2 Sol의 요율이 100만 토큰당 입력 50, 캐시된 입력 2.5, 출력 250 크레딧일 때, 새 입력 10만, 캐시된 입력 20만, 출력 2만 토큰을 Standard 속도로 쓰면 몇 크레딧인가요?",
+    "options": [
+      "5.5",
+      "10.5",
+      "20",
+      "25"
+    ],
+    "answer": 1,
+    "explanation": "0.1 × 50 = 5, 0.2 × 2.5 = 0.5, 0.02 × 250 = 5이므로 합계는 10.5입니다. 캐시된 입력을 일반 입력 요율로 계산하면 20이 됩니다."
+  },
+  {
+    "id": "q16",
+    "question": "Claude Code에서 \"Edit|Write\" matcher로 포매터를 실행하던 hook을 Codex로 옮길 때 고쳐야 할 것은?",
+    "options": [
+      "matcher를 삭제해야만 실행된다",
+      "스크립트가 apply_patch 형식의 입력을 처리하도록 바꾼다",
+      "포매터를 SessionEnd로 옮겨야 한다",
+      "hook 대신 .codex/rules에 Markdown 지침을 넣는다"
+    ],
+    "answer": 1,
+    "explanation": "Edit와 Write matcher는 Codex의 파일 편집에도 동작합니다. 하지만 입력의 tool_name은 apply_patch이고 변경 내용은 tool_input.command에 들어 있습니다."
+  },
+  {
+    "id": "q17",
+    "question": "CLI에서 /fast를 켜고 작업을 마친 뒤 확인할 것은?",
+    "options": [
+      "세션이 끝나면 항상 자동으로 꺼지므로 확인하지 않아도 된다",
+      "추론 수준이 가장 낮은 값으로 바뀌었는지 확인한다",
+      "선택이 저장되므로 Standard로 되돌렸는지 확인한다",
+      "API 키 로그인으로 전환되었는지 확인한다"
+    ],
+    "answer": 2,
+    "explanation": "CLI는 속도 선택을 저장합니다. 같은 명령을 다시 입력하면 Standard로 돌아갑니다. Fast는 같은 모델을 더 빠르게 쓰는 기능이며 추론 수준을 낮추지 않습니다."
   }
 ]

@@ -1,0 +1,162 @@
+---
+title: 사용량, 요금과 속도
+description: Codex의 플랜별 사용량과 크레딧, Fast·Ultrafast 모드를 Claude Code의 사용량 관리와 비교하고 작업 비용을 계산합니다.
+sidebar:
+  order: 8
+learning_objectives:
+  - "구독 포함 사용량, 크레딧, API 키 과금을 구분할 수 있다"
+  - "토큰 요율로 작업 하나의 크레딧을 계산할 수 있다"
+  - "Fast와 Ultrafast의 추가 비용을 확인하고 쓸 작업을 고를 수 있다"
+prerequisites:
+  - "05-01 모델 선택과 추론 수준"
+estimated_minutes: 25
+references:
+  - title: "Pricing"
+    url: "https://learn.chatgpt.com/docs/pricing"
+    accessed: "2026-12-31"
+  - title: "Fast and Ultrafast modes"
+    url: "https://learn.chatgpt.com/docs/agent-configuration/speed"
+    accessed: "2026-12-31"
+  - title: "Claude Code costs"
+    url: "https://code.claude.com/docs/en/costs"
+    accessed: "2026-12-31"
+  - title: "Claude Code fast mode"
+    url: "https://code.claude.com/docs/en/fast-mode"
+    accessed: "2026-12-31"
+  - title: "Claude pricing"
+    url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    accessed: "2026-12-31"
+---
+
+import Compare from '../../../components/learning/Compare.astro';
+import Quiz from '../../../components/learning/Quiz';
+
+## 세 가지 과금 방식을 구분한다
+
+이 페이지의 숫자는 **2026-12-31**에 공식 문서에서 확인한 값입니다. 요금과 한도는 자주 바뀌므로 결정하기 전에 [Pricing](https://learn.chatgpt.com/docs/pricing)을 다시 확인합니다.
+
+| 방식 | 언제 적용되나 | 확인할 곳 |
+| --- | --- | --- |
+| 플랜 포함 사용량 | ChatGPT 계정으로 로그인 | 사용량 화면, CLI의 `/status`와 `/usage` |
+| 크레딧 | 포함 사용량을 다 쓴 뒤 이어서 사용하거나 크레딧 기반 계약을 쓸 때 | 플랜 또는 워크스페이스의 청구 화면 |
+| API 요금 | API 키로 로그인 | API 프로젝트의 사용량과 [API 요금표](https://developers.openai.com/api/docs/pricing) |
+
+API 키로 로그인하면 Codex Cloud와 GitHub 자동 리뷰 같은 클라우드 기능은 쓸 수 없습니다. 어떤 방식인지 모르면 `codex login status`부터 확인합니다.
+
+## 플랜별 차이
+
+| 플랜 | 월 요금(USD) | 특징 |
+| --- | --- | --- |
+| Free, Go | $0, $8 | 데스크톱 앱에서 GPT-6 Luna를 Standard 속도로 제공. 순차 적용 |
+| Plus | $20 | CLI, IDE 확장, 웹, iOS와 클라우드 연동 |
+| Pro | $100, $200, $500 | Plus보다 큰 사용량. 현재 5시간 한도 없음 |
+| Business | 1인당 $20(연간 결제) 또는 $25(월간 결제) | 2인 이상, 관리 기능 |
+| Enterprise, Edu | 영업팀 문의 | 접근 제어, 감사 로그, 계약별 과금 |
+
+Plus와 Business 표준 좌석은 5시간 단위로 한도가 있습니다. 아래는 고정된 횟수가 아니라 공식 문서가 제시한 **로컬 메시지 추정 범위**입니다.
+
+| 모델 | 5시간당 로컬 메시지 |
+| --- | --- |
+| GPT-6.3 Astra | 18~150 |
+| GPT-6.2 Sol | 17~180 |
+| GPT-6.1 Terra | 35~285 |
+| GPT-6 Luna | 350~3,000 |
+
+범위가 넓은 이유는 메시지마다 읽는 파일, 추론량, 도구 호출이 다르기 때문입니다. 로컬 작업과 클라우드 작업은 같은 사용량을 나누어 쓰고 주간 한도가 따로 적용될 수 있습니다.
+
+## 작업 하나의 크레딧 계산하기
+
+크레딧은 입력, 캐시된 입력, 출력 토큰에 각각 다른 요율을 곱해 계산합니다. 단위는 100만 토큰당 크레딧이며 Standard 속도 기준입니다.
+
+| 모델 | 입력 | 캐시된 입력 | 출력 |
+| --- | ---: | ---: | ---: |
+| GPT-6.3 Astra | 200 | 10 | 1,000 |
+| GPT-6.2 Sol | 50 | 2.5 | 250 |
+| GPT-6.1 Terra | 25 | 1.25 | 125 |
+| GPT-6 Luna | 2.5 | 0.25 | 12.5 |
+
+예를 들어 한 작업에서 새 입력 5만, 캐시된 입력 15만, 출력 1만 토큰을 썼다면 다음과 같습니다.
+
+```text
+GPT-6.2 Sol
+  새 입력    0.05 × 50    =  2.5
+  캐시 입력  0.15 × 2.5   =  0.375
+  출력       0.01 × 250   =  2.5
+  합계                       5.375 크레딧
+
+GPT-6.3 Astra
+  0.05 × 200 + 0.15 × 10 + 0.01 × 1,000 = 21.5 크레딧
+```
+
+같은 토큰을 쓴다면 Astra는 Sol의 4배입니다. 다만 모델에 따라 필요한 토큰 수와 재시도 횟수가 달라지므로 실제 작업의 합계로 비교합니다.
+
+## Fast와 Ultrafast
+
+두 모드는 **같은 모델**의 토큰 생성 속도를 높이는 대신 사용량을 더 씁니다. 추론 수준을 낮추는 것과는 다릅니다.
+
+| 모드 | 모델 | 포함 사용량 | 크레딧 |
+| --- | --- | --- | --- |
+| Fast | GPT-6.3 Astra, GPT-6.2 Astra·Sol | 2배 | 2배 |
+| Fast | GPT-6.1 Sol·Terra, GPT-6 계열 | 2.5배 | 2배 |
+| Ultrafast | GPT-6.2 Astra·Sol | 6배 | 2027-02-28까지 3배, 이후 6배 |
+| Ultrafast | GPT-6 Astra, GPT-6.1 Sol | 8배 | 6배 |
+
+위 Sol 예제를 Fast로 실행하고 크레딧으로 냈다면 5.375 × 2 = 10.75 크레딧입니다. GPT-6.2 모델의 Ultrafast는 Standard보다 최대 4.5배 빠르게 토큰을 생성합니다.
+
+Ultrafast는 Pro 상위 요금제와 조건을 갖춘 Enterprise·Edu에서 제공됩니다. Pro $200에서는 Codex의 GPT-6.2 Sol만, Pro $500에서는 GPT-6.2 Astra까지 지원합니다. Enterprise와 Edu에서는 기본으로 꺼져 있어 관리자가 권한을 켜야 합니다.
+
+CLI에서는 `/fast`나 `/ultrafast`를 입력해 켜고, 같은 명령을 다시 입력하면 Standard로 돌아갑니다. **선택은 저장됩니다.** 급한 작업이 끝나면 되돌렸는지 확인하고, `/statusline`에 Fast 표시를 추가해 두면 놓치기 어렵습니다.
+
+## Claude Code와 비교
+
+<Compare>
+  <Fragment slot="left">
+  **Claude Code**
+  - `/usage`에서 세션 비용과 플랜 한도 확인
+  - `/fast`는 최대 2.5배 빠름
+  - 구독 플랜에서도 `/fast`는 별도 사용 크레딧으로만 청구
+  - `/effort`로 추론 수준 조절
+
+  </Fragment>
+  <Fragment slot="right">
+  **Codex**
+  - `/status`에서 남은 한도, `/usage`에서 토큰 사용량 확인
+  - `/fast`와 `/ultrafast`를 구분
+  - 포함 사용량을 먼저 더 빠르게 소모
+  - `/model`에서 추론 수준까지 선택
+
+  </Fragment>
+</Compare>
+
+Claude Code의 빠른 모드는 Fable 5.2와 Opus 5.5 등 일부 모델에서만 지원하며, 확인일 기준으로 Anthropic API의 Opus 5.6에는 일반 제공되지 않습니다. 두 도구의 `/fast`가 같은 모델 범위와 요금 체계를 가진다고 가정하지 않습니다.
+
+API로 쓸 때의 표준 단가는 다음과 같습니다. 100만 토큰당 USD입니다.
+
+| 모델 | 입력 | 캐시된 입력 | 출력 |
+| --- | ---: | ---: | ---: |
+| Claude Fable 5.2 | 8 | 0.20 | 40 |
+| Claude Opus 5.6 | 4 | 0.20 | 20 |
+| Claude Sonnet 5.6 | 2 | 0.10 | 10 |
+| GPT-6.3 Astra (USD 사용량 과금) | 8 | 0.40 | 40 |
+| GPT-6.2 Sol (USD 사용량 과금) | 2 | 0.10 | 10 |
+
+Codex 행은 Pricing 문서의 USD 사용량 과금 단가이고 API 키 요금은 API 요금표를 따릅니다. 같은 글도 모델마다 토큰 수가 다르고 Claude에는 캐시 쓰기 요금이 따로 있으므로 단가만으로 총비용을 비교하지 않습니다.
+
+## 사용량을 줄이는 순서
+
+1. 작업 범위를 좁히고 필요한 파일만 지정합니다.
+2. 반복 작업은 더 작은 모델로 시험하고 같은 테스트로 결과를 비교합니다.
+3. `AGENTS.md`를 짧게 유지하고 폴더별 규칙은 하위 `AGENTS.md`로 나눕니다.
+4. 쓰지 않는 MCP 서버를 끕니다. 서버마다 메시지에 들어가는 내용이 늘어납니다.
+5. Fast와 Ultrafast는 사람이 결과를 기다리는 짧은 작업에만 켭니다.
+
+전환을 검토할 때는 대표 작업 세 가지를 정해 1주일 동안 두 도구에서 실행합니다. 통과한 테스트, 재시도 횟수, `/usage`의 변화를 함께 기록하면 플랜 요금만 볼 때보다 판단하기 쉽습니다.
+
+## 핵심 정리
+
+- 로그인 방식에 따라 포함 사용량, 크레딧, API 요금 중 무엇이 적용되는지 달라집니다.
+- 메시지 수는 추정 범위이고 실제 사용량은 토큰, 모델, 속도로 정해집니다.
+- Fast와 Ultrafast는 같은 모델을 더 빠르게 쓰는 대신 사용량을 배수로 늘립니다.
+- 속도 선택은 저장되므로 작업이 끝나면 Standard로 돌아왔는지 확인합니다.
+
+<Quiz client:load section="05" />
