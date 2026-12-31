@@ -13,7 +13,7 @@ estimated_minutes: 25
 references:
   - title: "Build skills"
     url: "https://learn.chatgpt.com/docs/build-skills"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Plugins"
     url: "https://learn.chatgpt.com/docs/plugins"
     accessed: "2026-10-23"
@@ -44,7 +44,17 @@ path = "/absolute/path/to/project/.agents/skills/code-review/SKILL.md"
 enabled = false
 ```
 
-이 설정 뒤 Codex를 재시작합니다. 경로는 실제 `SKILL.md`를 가리키며 skill 이름만 적는 예제가 아닙니다. 일반 skill 파일 변경은 자동 감지될 수 있지만 config 변경의 적용 시점과 구분합니다.
+항목마다 `path`와 `name` 중 하나만 씁니다. `path`는 절대 경로의 `SKILL.md` 하나를, `name`은 이름이 같은 모든 skill을 가리킵니다. 여러 항목이 같은 skill에 해당하면 마지막 항목이 적용됩니다.
+
+```toml
+[[skills.config]]
+name = "code-review"
+enabled = false
+```
+
+Codex에 기본으로 포함된 skill을 한 프로젝트에서 모두 끄려면 신뢰한 프로젝트의 `.codex/config.toml`에 `[skills.bundled]`와 `enabled = false`를 적습니다.
+
+설정을 바꾼 뒤 Codex를 재시작합니다. 일반 skill 파일 변경은 자동 감지될 수 있지만 config 변경의 적용 시점과 구분합니다.
 
 ## 검토와 운영
 

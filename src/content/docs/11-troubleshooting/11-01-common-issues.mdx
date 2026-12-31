@@ -15,16 +15,16 @@ references:
     accessed: "2026-10-23"
   - title: "Authentication"
     url: "https://learn.chatgpt.com/docs/auth"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Models"
     url: "https://learn.chatgpt.com/docs/models"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Hooks"
     url: "https://learn.chatgpt.com/docs/hooks"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
 ---
 
 ## 권한 거부
@@ -63,6 +63,14 @@ trust_level = "trusted"
 
 `[[trusted_projects]]`나 `--trust-project`를 현재 설정으로 사용하지 않습니다. `/debug-config`로 적용 계층과 무시된 프로젝트 키를 확인합니다.
 
+## 설정을 옮긴 뒤 Codex가 시작되지 않을 때
+
+`approval_policy = "untrusted"`가 사용자·프로젝트 설정, profile, 시작 스크립트에 남아 있는지 찾습니다. 현재 지원하지 않는 값이라 시작이 실패할 수 있습니다. 엄격한 승인을 유지하는 방법은 [04-03](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)을 참고합니다. 오타나 이전 키가 의심되면 `codex --strict-config`로 인식하지 못한 항목을 오류로 확인합니다.
+
+## 사용량이 예상보다 빨리 줄 때
+
+`/status`에서 모델과 남은 한도를 보고 Fast나 Ultrafast가 켜져 있는지 확인합니다. 속도 선택은 저장되므로 다음 세션에도 이어집니다. 쓰지 않는 MCP 서버와 긴 `AGENTS.md`도 메시지마다 사용량을 늘립니다. 계산 방법은 [05-08](/learn-codex-from-claude-code/05-feature-mapping/05-08-pricing-and-speed/)에 있습니다.
+
 ## 모델을 찾을 수 없을 때
 
 `codex login status`로 인증 경로를 확인하고 `/model`에서 계정에 제공되는 모델을 선택합니다. GPT-5.5는 2026-10-14에 ChatGPT 로그인 Codex에서 퇴역했지만 API·API 키 세션은 영향을 받지 않습니다. Spark는 2026-09-14에 퇴역했으며 GPT-5.4·mini도 ChatGPT 로그인 Codex에서 퇴역했습니다.
@@ -73,11 +81,13 @@ trust_level = "trusted"
 
 현재 hooks는 stable이며 기본 활성화됩니다. `features.hooks = false` 여부, 프로젝트 신뢰, `/hooks`의 정의별 신뢰, 이벤트·matcher·실제 입력 JSON을 순서대로 확인합니다. 변경한 정의는 다시 신뢰해야 합니다.
 
-`SessionEnd`와 `Stop`, `Write`와 `apply_patch`를 혼동하지 않습니다. hook 오류·timeout·잘못된 JSON이 모든 실행을 차단한다고 가정하지 않고 sandbox와 Rules를 함께 검증합니다.
+`SessionEnd`와 `Stop`을 혼동하지 않습니다. `Write` matcher는 파일 편집에서 실행되지만 입력은 `apply_patch` 형식이므로 스크립트가 경로를 찾지 못해 조용히 끝날 수 있습니다. hook 오류·timeout·잘못된 JSON이 모든 실행을 차단한다고 가정하지 않고 sandbox와 Rules를 함께 검증합니다.
 
 ## Skills와 하위 에이전트
 
-시스템 설치기로 추가했다면 설치 로그와 `$CODEX_HOME/skills/` 아래의 실제 위치를 먼저 확인합니다. 직접 작성한 skill은 현재 디렉터리부터 저장소 루트까지의 `.agents/skills/`, 사용자 `~/.agents/skills/` 등에서 발견됩니다. `/skills` 목록, 필수 frontmatter, 비활성화 경로를 확인합니다. `[[skills.config]] path`는 실제 `SKILL.md` 경로를 사용합니다.
+시스템 설치기로 추가했다면 설치 로그와 `$CODEX_HOME/skills/` 아래의 실제 위치를 먼저 확인합니다. 직접 작성한 skill은 현재 디렉터리부터 저장소 루트까지의 `.agents/skills/`, 사용자 `~/.agents/skills/` 등에서 발견됩니다. `/skills` 목록, 필수 frontmatter, 비활성화 항목을 확인합니다.
+
+직접 부르면 실행되지만 자동으로 선택되지 않는다면 이름을 확인합니다. CLI 0.176.0부터 초기 목록에 설명이 들어가지 않으므로 이름만 보고도 용도를 알 수 있어야 합니다. [06-01](/learn-codex-from-claude-code/06-skills/06-01-agent-skills-spec/)에서 설명을 다시 포함하는 설정을 다룹니다.
 
 자식 생성이 안 되면 `features.multi_agent`, `agents.enabled`, `agents.max_concurrent_threads_per_session`을 확인합니다. custom agent의 `sandbox_mode`는 부모 권한을 대체하지 않습니다.
 

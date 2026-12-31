@@ -129,7 +129,7 @@
       "project trust와 approval_policy는 같은 설정입니다."
     ],
     "answer": 2,
-    "explanation": "untrusted 승인 정책은 퇴역했습니다. 프로젝트 trust_level과 구분하고 실제 파일·명령·승인 경계를 검증합니다."
+    "explanation": "untrusted 승인 정책은 지원이 끝났습니다. 일반 작업에는 on-request와 필요한 경계를 설계합니다. 명령마다 승인받던 동작이 필요하면 approval_policy를 생략하고 프로젝트의 trust_level을 \"untrusted\"로 지정합니다."
   },
   {
     "id": "q12",

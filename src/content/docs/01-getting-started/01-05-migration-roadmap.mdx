@@ -12,16 +12,16 @@ estimated_minutes: 25
 references:
   - title: "Import from another agent"
     url: "https://learn.chatgpt.com/docs/import"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Codex CLI"
     url: "https://learn.chatgpt.com/docs/codex/cli"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 import Quiz from '../../../components/learning/Quiz';
@@ -30,7 +30,20 @@ import Quiz from '../../../components/learning/Quiz';
 
 현재 데스크톱 앱의 Settings > Import와 Codex CLI의 `/import`는 지원되는 Claude Code 설정·지침·skills·plugins·MCP·hooks·하위 에이전트와 최근 대화를 가져올 수 있습니다. 원래 agent 설정은 변경하거나 삭제하지 않습니다.
 
-CLI 가져오기는 최근 30일의 대화를 최대 50개 가져옵니다. 실행 중 작업, 원격 세션, 로컬 app-server daemon 연결 중에는 제공되지 않습니다. 가져온 도구 권한과 OAuth 연결은 다시 확인해야 합니다. [공식 Import 안내](https://learn.chatgpt.com/docs/import)를 참고합니다.
+CLI에서는 진행 중인 작업이 없을 때 `/import`를 실행하고 Claude Code와 Cursor 중 하나를 고릅니다. 최근 30일의 대화를 최대 50개 가져옵니다. 로컬 daemon이나 원격 서버에 연결된 세션이라면 사용자 설정과 최근 대화를 **그 서버에서** 찾습니다. 내 컴퓨터의 `~/.claude`를 가져오려면 어느 호스트에 연결되어 있는지 먼저 확인합니다.
+
+가져온 뒤에는 다음을 검토합니다.
+
+| 가져온 항목 | 확인할 내용 |
+| --- | --- |
+| 지침·설정 | `AGENTS.md`와 `config.toml`에 Claude 전용 문구가 남았는지 |
+| 슬래시 명령 | skill로 바뀜. 인자, 셸 삽입, 파일 경로 자리표시자가 동작하는지 |
+| skill·에이전트 | 도구 제한이 의도대로 유지되는지 |
+| MCP | 사용자 정의 인증·헤더·환경 변수, 재로그인 필요 여부 |
+| hooks·plugins | 동작 차이와 정의별 신뢰 상태 |
+| Claude Code의 프로젝트 기억 | Codex Memories로 옮겨진 내용이 아직 맞는지 |
+
+자세한 범위는 [공식 Import 안내](https://learn.chatgpt.com/docs/import)를 참고합니다.
 
 직접 변환할 때는 아래 순서로 작은 작업부터 확인합니다.
 

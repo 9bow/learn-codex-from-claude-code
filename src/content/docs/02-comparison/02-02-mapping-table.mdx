@@ -12,13 +12,13 @@ estimated_minutes: 30
 references:
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Claude Code CLI reference"
     url: "https://code.claude.com/docs/en/cli-reference"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -34,6 +34,9 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 | 최근 대화 재개 | `claude -c` | `codex resume --last` |
 | 특정 대화 재개 | `claude -r <ID>` | `codex resume <SESSION_ID>` |
 | 저장 대화 분기 | `claude --resume <ID> --fork-session` | `codex fork <SESSION_ID>` |
+| 별도 워크트리에서 실행 | `claude --worktree <name>` | `codex --worktree` |
+| 접근 디렉터리 추가 | `claude --add-dir <DIR>` | `codex --add-dir <DIR>` |
+| 설치 진단 | `claude doctor` 또는 `/doctor` | `codex doctor` |
 | 이미지 입력 | 이미지 붙여넣기·첨부 | `codex -i image.png "..."` |
 | 사용자 설정 | `~/.claude/settings.json` | `~/.codex/config.toml` |
 | 프로젝트 설정 | `.claude/settings.json` | `.codex/config.toml` (신뢰한 프로젝트) |
@@ -41,6 +44,7 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 | 사용자 지침 | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` 또는 같은 폴더의 override |
 | 프로젝트 지침 | `CLAUDE.md` | `AGENTS.md` 또는 같은 폴더의 override |
 | 하위 에이전트 | `.claude/agents/<name>.md` | `.codex/agents/<name>.toml` |
+| 경로별 지침 | `.claude/rules/*.md` | 하위 폴더의 `AGENTS.md` (`.codex/rules/`는 명령 정책) |
 | 프로젝트 skill | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
 | MCP | `.mcp.json`의 `mcpServers` | `config.toml`의 `[mcp_servers.<id>]` |
 | Hooks | settings의 `hooks` | `hooks.json` 또는 config의 `[hooks]` |
@@ -65,7 +69,10 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 | 하위 에이전트 전환 | `/subagents` |
 | 서버의 대화 목록 | `/agents` |
 | hooks 검토·신뢰 | `/hooks` |
-| 세션 설정·사용량 | `/status` |
+| 세션 설정·남은 한도 | `/status` |
+| 계정 토큰 사용량 | `/usage` |
+| 응답 속도 | `/fast`, `/ultrafast` |
+| 짧은 곁가지 질문 | `/side` 또는 `/btw` |
 | 설정 계층 진단 | `/debug-config` |
 
 과거 `/agent`, `/personality` 안내를 현재 명령 목록과 혼동하지 않습니다. `/personality`는 제거되었으며, 응답 스타일은 지침으로 작성합니다.
@@ -76,7 +83,10 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 | --- | --- |
 | Claude `auto` | Codex `auto_review`의 검토 범위와 정책을 별도 확인 |
 | Claude `plan` | Codex `/plan`과 부모 세션 권한을 함께 설정 |
-| Claude `/loop` | 일정에 맞춰 반복할 작업은 예약하고, 완료 기준까지 같은 대화를 이어갈 때는 `/goal`을 검토 |
+| Claude `/loop` | 일정에 맞춰 반복할 작업은 앱에서 예약하고, 완료 기준까지 같은 대화를 이어갈 때는 `/goal`을 검토 |
+| Claude `/goal` | Codex에도 있음. 완료 판정과 관리 방식은 [05-07](/learn-codex-from-claude-code/05-feature-mapping/05-07-goal-mode/)에서 비교 |
+| Claude `/fork` | 백그라운드 세션으로 복사하는 명령. Codex `/fork`에 가까운 것은 Claude `/branch` |
+| Claude `/rewind` | Codex 명령 목록에 대응 항목이 없음. 작업 전후에 Git으로 되돌릴 지점을 만듦 |
 | Claude `/memory` | 팀 지침은 `AGENTS.md`에 작성하고 자동 기억은 `/memories`에서 별도로 확인 |
 | `Bash(...)` 권한 패턴 | Codex `.rules`의 명령 prefix와 sandbox를 따로 설계 |
 | `${TOKEN}` 환경 변수 보간 | stdio는 `env_vars`, HTTP는 `bearer_token_env_var` 사용 |

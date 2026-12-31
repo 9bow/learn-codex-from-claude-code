@@ -5,6 +5,7 @@ sidebar:
   order: 3
 learning_objectives:
   - "기존 권한 규칙에서 승인 정책, 샌드박스, 명령별 Rules를 나누어 설계할 수 있다"
+  - "읽기를 막던 파일을 permission profile로 보호할 수 있다"
   - "sandbox_mode의 세 가지 수준과 --yolo 플래그의 위험성을 설명할 수 있다"
 prerequisites:
   - "Claude Code permissions 설정 경험"
@@ -12,16 +13,16 @@ estimated_minutes: 25
 references:
   - title: "Agent approvals and security"
     url: "https://learn.chatgpt.com/docs/agent-approvals-security"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-10-23"
   - title: "Permissions"
     url: "https://learn.chatgpt.com/docs/permissions"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Claude Code permission modes"
     url: "https://code.claude.com/docs/en/permission-modes"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -38,7 +39,20 @@ Claude Code의 `permissions.allow/ask/deny`를 Codex 설정 한 줄로 변환할
 | `"never"` | 새 승인 요청을 표시하지 않음. 권한 밖 작업은 거부 |
 | `{ granular = { ... } }` | 요청 종류별로 승인 프롬프트 허용 여부 설정 |
 
-`untrusted`는 현재 지원되지 않는 승인 정책입니다. `on-failure`도 폐기되었으므로 새 설정에서는 사용하지 않습니다. 프로젝트의 `trust_level = "untrusted"`는 별도 프로젝트 신뢰 설정입니다.
+`untrusted`는 현재 지원되지 않는 승인 정책입니다. `on-failure`도 폐기되었으므로 새 설정에서는 사용하지 않습니다. 기존 설정 파일이나 시작 스크립트에 `untrusted`가 남아 있으면 Codex가 시작되지 않을 수 있습니다.
+
+이전의 엄격한 승인이 필요했다면 목적에 따라 나누어 옮깁니다.
+
+- 읽기 전용으로 조사할 때는 `sandbox_mode = "read-only"`와 `approval_policy = "on-request"`를 사용합니다. sandbox가 허용하는 명령은 승인 없이 실행됩니다.
+- 명령마다 승인을 받으려면 `approval_policy`를 **지정하지 않고** 사용자 설정에 프로젝트 항목을 추가합니다.
+
+```toml
+# ~/.codex/config.toml. 실제 경로로 바꿉니다.
+[projects."/path/to/project"]
+trust_level = "untrusted"
+```
+
+이 상태에서는 Rules가 허용한 명령을 빼고 모두 승인을 받습니다. 프로젝트의 `.codex/` 설정도 로드되지 않습니다. `approval_policy = "on-request"`를 함께 적으면 그 값이 우선하므로 엄격한 승인이 사라집니다.
 
 ```toml
 approval_policy = { granular = { sandbox_approval = true, rules = true, mcp_elicitations = false, request_permissions = false, skill_approval = false } }
@@ -67,7 +81,34 @@ network_access = false
 
 `Bash(curl *)` 거부를 위 설정으로 기계적으로 치환하지 않습니다. 네트워크 제한은 curl뿐 아니라 다른 명령에도 영향을 줍니다. 웹 검색·MCP·브라우저는 각각 별도 도구 정책을 따르므로 이 설정 하나가 모든 통신을 차단하지도 않습니다.
 
-세밀한 파일 경계가 필요하면 [permission profiles](https://learn.chatgpt.com/docs/permissions)를 검토합니다. `default_permissions`와 `[permissions.<name>]`을 사용하는 구성은 기존 sandbox 키와 혼합하기 전에 공식 호환 조건을 확인합니다. 자연어 지침인 `AGENTS.md`는 강제 파일 접근 차단을 대신하지 않습니다.
+자연어 지침인 `AGENTS.md`는 강제 파일 접근 차단을 대신하지 않습니다.
+
+## Read(.env) 거부 규칙 옮기기
+
+`workspace-write`는 쓰기 범위를 정할 뿐 작업 폴더 안의 `.env`를 읽지 못하게 막지 않습니다. Claude Code에서 `deny: ["Read(.env)"]`를 쓰고 있었다면 [permission profile](https://learn.chatgpt.com/docs/permissions)을 검토합니다. 파일과 네트워크 규칙을 이름으로 묶는 베타 기능입니다.
+
+```toml
+# ~/.codex/config.toml
+default_permissions = "project-edit"
+
+[permissions.project-edit]
+description = "작업 폴더 편집, 환경 파일 읽기 금지"
+extends = ":workspace"
+
+[permissions.project-edit.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+```
+
+기본 제공 profile은 `:read-only`, `:workspace`, `:danger-full-access`입니다. `extends`에는 앞의 두 개나 직접 만든 profile을 지정합니다.
+
+`sandbox_mode`나 `[sandbox_workspace_write]`와 함께 쓰지 않습니다. 로드된 설정 중 하나에 `sandbox_mode`가 있거나 `--sandbox`를 넘기면 profile 대신 기존 sandbox 설정이 적용됩니다. 설정한 뒤에는 모델을 거치지 않고 경계를 확인합니다.
+
+```bash
+codex sandbox cat README.md   # 읽힘
+codex sandbox cat .env        # Operation not permitted
+```
+
+도메인별로 네트워크를 제한하려면 profile의 `network` 규칙 외에 `features.network_proxy = true`도 필요합니다. 프록시 없이 `network.enabled = true`만 켜면 도메인 제한이 적용되지 않습니다.
 
 ## 자동 승인 검토
 
@@ -85,8 +126,9 @@ Claude Code의 `auto`는 별도 분류기로 동작을 검토합니다. Codex의
 
 1. 기존 allow/ask/deny 규칙이 보호하던 명령·파일·서비스를 나눕니다.
 2. 부모 세션의 sandbox와 승인 정책을 정합니다.
-3. 명령별 정책은 `.codex/rules/*.rules`의 `prefix_rule()`로 작성합니다.
-4. 별도의 실습용 폴더에서 읽기 전용 분석, 허용한 파일의 편집, 범위 밖 쓰기와 네트워크 요청을 각각 시험합니다. 예상한 동작과 `/status`의 실제 권한을 비교합니다.
+3. 읽기를 막던 파일이 있으면 permission profile로 옮기고 기존 sandbox 키를 정리합니다.
+4. 명령별 정책은 `.codex/rules/*.rules`의 `prefix_rule()`로 작성합니다.
+5. 별도의 실습용 폴더에서 읽기 전용 분석, 허용한 파일의 편집, 범위 밖 쓰기와 네트워크 요청을 각각 시험합니다. 예상한 동작과 `/status`의 실제 권한을 비교합니다.
 
 하위 에이전트는 부모의 sandbox와 승인 정책을 상속합니다. custom agent 파일의 `sandbox_mode`로 별도의 읽기 전용 경계를 만든다고 가정하지 않습니다.
 

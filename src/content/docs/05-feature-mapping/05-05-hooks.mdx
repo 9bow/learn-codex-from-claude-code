@@ -12,13 +12,16 @@ estimated_minutes: 25
 references:
   - title: "Hooks"
     url: "https://learn.chatgpt.com/docs/hooks"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
+  - title: "Claude Code hooks"
+    url: "https://code.claude.com/docs/en/hooks"
+    accessed: "2026-12-31"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-12-26"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 ## 현재 활성화와 신뢰 조건
@@ -59,7 +62,21 @@ statusMessage = "Reviewing shell command"
 }
 ```
 
-Claude hook의 `Write` matcher나 `$FILE`, `$TOOL_OUTPUT_FILE` 변수를 그대로 복사하지 않습니다. Codex 파일 편집 도구는 `apply_patch`처럼 다른 이름과 JSON 입력을 사용합니다. 각 도구의 실제 payload를 먼저 기록하고 변환합니다.
+같은 결과를 종료 코드로도 전달할 수 있습니다. 스크립트가 이유를 stderr에 쓰고 종료 코드 `2`로 끝나면 호출이 차단됩니다. `permissionDecision: "ask"`는 읽기만 하고 지원하지 않으므로 사용자 확인이 필요하면 승인 정책이나 Rules를 사용합니다.
+
+## matcher와 입력 변환
+
+파일을 고치는 도구는 `apply_patch`입니다. `matcher`에는 `apply_patch` 대신 `Edit`나 `Write`를 써도 되므로 Claude Code의 `"Edit|Write"`는 그대로 동작합니다. 하지만 **스크립트가 받는 JSON은 다릅니다**.
+
+| 확인할 값 | Claude Code | Codex |
+| --- | --- | --- |
+| 도구 이름 | `Edit`, `Write` | `tool_name = "apply_patch"` |
+| 바뀔 내용 | `tool_input.file_path` 등 | `tool_input.command`에 들어 있는 패치 본문 |
+| 하위 에이전트 생성 | `Agent` | `spawn_agent` (`Agent`로도 매칭) |
+| 셸 | `Bash` | `Bash` |
+| 웹 검색 | `WebSearch` | 호스트가 실행하는 검색은 hook이 실행되지 않음 |
+
+`file_path`를 읽어 포매터를 돌리던 스크립트는 패치 본문에서 경로를 찾거나 `git diff --name-only`로 바뀐 파일을 구하도록 고칩니다. `$FILE` 같은 셸 변수도 그대로 복사하지 않습니다. 먼저 입력 JSON을 기록해 실제 값을 확인합니다.
 
 ## 이벤트 매핑
 
@@ -73,8 +90,25 @@ Claude hook의 `Write` matcher나 `$FILE`, `$TOOL_OUTPUT_FILE` 변수를 그대�
 | `Stop`, `SubagentStop` | 턴·자식 작업 종료 |
 | `PreCompact`, `PostCompact` | 컨텍스트 압축 전후 |
 | `UserPromptSubmit`, `Interrupt` | 프롬프트 제출·진행 중 중단 |
+| `PreModelRequest`, `PostModelRequest` | 모델 요청 전후 기록. 요청을 막거나 문맥을 바꿀 수 없음 |
 
-Claude Code의 `PostToolUseFailure`에 직접 대응하는 Codex 이벤트는 공식 목록에 없습니다. Claude Code의 `Stop`도 세션 자체 종료와 구분합니다.
+Claude Code의 `PostToolUseFailure`에 직접 대응하는 Codex 이벤트는 공식 목록에 없습니다. 셸 명령은 실패해도 `PostToolUse`가 실행되므로 그 안에서 결과를 검사합니다. `PermissionDenied`, `ConfigChange`, `WorktreeCreate`처럼 이름이 없는 다른 Claude 이벤트도 대체할 지점을 따로 정합니다. `Stop`은 세션 자체 종료와 구분합니다.
+
+## 실행 시간과 백그라운드 실행
+
+| 설정 | 동작 |
+| --- | --- |
+| `timeout` | 초 단위. 생략하면 600초. `SessionEnd`와 `Interrupt`는 기본 1초, 최대 3초 |
+| `async = true` | 명령을 백그라운드에서 실행. 작업을 막을 수 없으며 `SessionEnd`는 항상 동기 실행 |
+| `additionalContextLimit` | 모델에 전달할 문맥 상한. 기본 약 2,500토큰이며 넘으면 파일로 저장하고 앞뒤 일부만 전달 |
+
+알림이나 로그 전송은 `async`에 맞고, 위험한 명령을 막는 검사는 동기 실행이어야 합니다. `Stop`과 `SubagentStop`은 stdout에 일반 텍스트가 아닌 JSON을 출력해야 합니다.
+
+## plugin과 조직 정책
+
+Claude plugin에 들어 있던 hook은 `CLAUDE_PLUGIN_ROOT`를 그대로 쓸 수 있습니다. Codex가 `PLUGIN_ROOT`와 함께 호환용으로 설정합니다. plugin의 hook도 검토와 신뢰를 거쳐야 실행됩니다.
+
+조직은 `requirements.toml`의 `allow_managed_hooks_only = true`로 관리자가 배포한 hook만 실행하게 할 수 있습니다. CI처럼 hook을 별도로 검증한 환경에서는 `--dangerously-bypass-hook-trust`를 한 번의 실행에만 사용할 수 있습니다. 검토하지 않은 저장소에서는 쓰지 않습니다.
 
 로컬 Codex는 `command`와 `mcp_tool` 핸들러를 지원합니다. `prompt`와 `agent`는 설정에서 읽어도 실행하지 않습니다. `SessionEnd`는 MCP 도구 훅을 지원하지 않습니다. 로컬 컴퓨터 접근을 허용한 Work Cloud에서는 조직이 설정한 전역 MCP 훅만 적용될 수 있습니다. 내 컴퓨터에서 실행하는 명령이라도 클라우드에서 조율하면 로컬 훅이 그대로 쓰이지 않습니다.
 

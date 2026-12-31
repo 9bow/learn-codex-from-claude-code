@@ -13,13 +13,13 @@ estimated_minutes: 30
 references:
   - title: "Import from another agent"
     url: "https://learn.chatgpt.com/docs/import"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "AGENTS.md"
     url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
 ---
 
 import ConceptCard from '../../../components/learning/ConceptCard.astro';
@@ -53,11 +53,11 @@ import Compare from '../../../components/learning/Compare.astro';
 
 ```bash
 codex --version
-# codex 0.x.x
+# 예: codex-cli 0.180.0
 
 # 인증 상태 확인
 codex login status
-# Logged in as: your@email.com
+# ChatGPT 로그인이라면: Logged in using ChatGPT
 ```
 
 미설치 상태라면 [03-install](/learn-codex-from-claude-code/03-install/03-01-cli-install/) 섹션을 먼저 완료하세요.
@@ -72,7 +72,7 @@ codex login status
   - `/model` 같은 공통 명령과 제품별 옵션의 차이
   - `settings.local.json` 참조
   - Claude Code hooks 설명 (`PreToolUse` 이벤트명 등)
-  - `claude-opus-4-6` 같은 Claude 모델명 직접 언급
+  - `claude-opus-5-6`이나 `sonnet` 같은 Claude 모델명 직접 언급
 
   </Fragment>
   <Fragment slot="right">

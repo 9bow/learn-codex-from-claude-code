@@ -12,19 +12,19 @@ estimated_minutes: 30
 references:
   - title: "Build skills"
     url: "https://learn.chatgpt.com/docs/build-skills"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
   - title: "Memories"
     url: "https://learn.chatgpt.com/docs/customization/memories"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
   - title: "Hooks"
     url: "https://learn.chatgpt.com/docs/hooks"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 ## 1:1 변환이 어려운 부분
@@ -51,7 +51,7 @@ Codex에도 `/plan`이 있지만 Claude의 `ExitPlanMode` 도구와 권한 모�
 codex --sandbox read-only "관련 파일을 읽고 수정 계획만 설명해줘"
 ```
 
-`approval_policy = "untrusted"`는 현재 지원되지 않습니다. `on-request`는 각 파일 변경을 확인하는 정책이 아니며 `never`도 sandbox를 해제하지 않습니다.
+`approval_policy = "untrusted"`는 현재 지원되지 않으며 [대체 방법](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)이 따로 있습니다. `on-request`는 각 파일 변경을 확인하는 정책이 아니며 `never`도 sandbox를 해제하지 않습니다.
 
 ## 지침과 기억을 구분한다
 
@@ -62,13 +62,15 @@ codex --sandbox read-only "관련 파일을 읽고 수정 계획만 설명해줘
 memories = true
 ```
 
+Claude Code의 자동 기억은 기본으로 켜져 있고 `~/.claude/projects/<project>/memory/`에 저장됩니다. 시작할 때 `MEMORY.md`의 앞부분(200줄 또는 25KB)을 읽습니다. Codex에서는 위 설정을 켜기 전까지 같은 효과를 기대할 수 없습니다. `/import`로 Claude Code의 프로젝트 기억을 가져올 수도 있습니다.
+
 CLI의 `/memories`는 기억 사용·생성을 제어합니다. Claude의 `/memory`처럼 지침 편집으로 단순 대응시키지 않습니다. 반드시 적용해야 하는 규칙은 생성된 기억에만 보관하지 않습니다. [Memories](https://learn.chatgpt.com/docs/customization/memories)를 참고합니다.
 
 ## Hooks의 신뢰와 데이터 계약
 
 현재 hooks는 stable이며 기본 활성화됩니다. 프로젝트 신뢰 외에도 일반 hook 정의 자체의 검토·신뢰가 필요합니다. `/hooks`에서 새 정의와 변경된 정의를 확인합니다.
 
-`PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEnd`, `Stop` 등 여러 이벤트를 지원합니다. `Stop`은 턴 종료, `SessionEnd`는 주 세션 종료로 구분합니다. 파일 수정은 `apply_patch` 같은 실제 Codex 도구 이름과 payload를 기준으로 매핑합니다.
+`PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEnd`, `Stop` 등 여러 이벤트를 지원합니다. `Stop`은 턴 종료, `SessionEnd`는 주 세션 종료로 구분합니다. 파일 수정은 `Edit`나 `Write` matcher로도 잡히지만 입력의 도구 이름은 `apply_patch`입니다. payload는 다시 매핑합니다.
 
 ## 프로필과 custom agent
 

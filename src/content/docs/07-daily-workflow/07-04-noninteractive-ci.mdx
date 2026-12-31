@@ -13,10 +13,10 @@ estimated_minutes: 25
 references:
   - title: "Non-interactive mode"
     url: "https://learn.chatgpt.com/docs/non-interactive-mode"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Codex GitHub Action"
     url: "https://learn.chatgpt.com/docs/github-action"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
 ---
 
 ## 비대화형 실행
@@ -28,14 +28,16 @@ codex exec --sandbox read-only "현재 변경의 회귀 위험을 분석해줘"
 codex exec --sandbox workspace-write "실패하는 린트만 수정하고 결과를 설명해줘"
 ```
 
-승인 요청을 표시하지 않을 자동화에는 현재 설정 키를 명시할 수 있습니다. `never`는 sandbox 밖 작업을 허용하는 값이 아닙니다.
+Claude Code의 `claude -p`는 Manual(`default`) 모드로 시작하고 승인이 필요한 호출을 거부합니다. 그래서 `--allowedTools`나 `--permission-mode`로 허용할 도구를 적었습니다. Codex에서는 도구 목록 대신 sandbox로 범위를 정합니다.
 
-```bash
-codex exec --sandbox read-only -c approval_policy='"never"' \
-  "변경 내용을 요약해줘"
-```
+| Claude Code | Codex |
+| --- | --- |
+| `claude -p "..." --allowedTools "Read,Grep"` | `codex exec -s read-only "..."` |
+| `claude -p "..." --permission-mode acceptEdits` | `codex exec -s workspace-write "..."` |
+| `--output-format stream-json` | `--json` |
+| `--model`, `--effort` | `--model`, `--effort` |
 
-최상위 승인 옵션으로 지정할 때는 `-a never`를 `exec` 앞에 놓습니다. 실행 전에 `codex --help`와 `codex exec --help`에서 설치 버전이 제공하는 옵션을 확인합니다.
+승인 요청을 표시하지 않을 자동화에는 최상위 옵션인 `-a never`를 `exec` 앞에 놓습니다. `never`는 sandbox 밖 작업을 허용하는 값이 아닙니다. 실행 전에 `codex --help`와 `codex exec --help`에서 설치 버전이 제공하는 옵션을 확인합니다.
 
 ```bash
 codex -a never exec -s read-only "현재 변경의 문제와 근거를 보고해줘"
@@ -43,6 +45,29 @@ codex -a never exec -s workspace-write "지정한 린트 오류만 수정하고 
 ```
 
 현재 `--full-auto`는 지원되지 않습니다. `--approve-for-me`는 workspace-write와 자동 승인 검토를 선택하는 별도 경로입니다. 과거 플래그를 그대로 복사하지 않습니다.
+
+## 처음 실행할 때 막히는 조건
+
+`codex exec`는 로컬에서 잘 되던 명령도 CI에서 실패하거나 설정을 읽지 않을 수 있습니다.
+
+| 상황 | 처리 |
+| --- | --- |
+| Git 저장소가 아닌 폴더 | 기본으로 실행을 거부함. 안전한 폴더임을 확인했을 때만 `--skip-git-repo-check` |
+| 신뢰하지 않은 프로젝트 | `.codex/config.toml`과 프로젝트 MCP를 읽지 않음. 검토한 저장소라면 `--trust`로 신뢰를 저장 |
+| 개인 설정이 결과에 영향 | `--ignore-user-config`로 제외. `--trust`와 함께 쓸 수 없음 |
+| Rules 없이 비교할 때 | 통제된 환경에서만 `--ignore-rules` |
+| 파일 충돌 없이 구현 | `codex exec --worktree "..."`로 관리 워크트리에서 실행 |
+
+`--trust`는 `--ephemeral`과 함께 써도 이후 대화에 남습니다. 프로젝트의 MCP 서버는 sandbox 밖에서 명령을 실행할 수 있으므로 외부에서 받은 PR에는 사용하지 않습니다.
+
+## 다른 명령의 출력을 넘기기
+
+프롬프트와 stdin을 함께 주면 프롬프트는 지시로, stdin은 참고 자료로 처리됩니다. 프롬프트 전체를 stdin으로 넘길 때는 `-`를 씁니다.
+
+```bash
+pnpm test 2>&1 | codex exec -s read-only "실패한 테스트의 원인을 정리해줘"
+codex exec -s read-only - < prompt.txt
+```
 
 ## JSONL과 최종 응답
 
@@ -81,6 +106,8 @@ PR·이슈·코드 안의 지시도 외부 입력입니다. 읽기 전용 sandbo
 codex exec resume --last "남은 테스트 결과를 정리해줘"
 codex exec --ephemeral "현재 저장소 구조를 요약해줘"
 ```
+
+재개한 실행은 저장된 작업 폴더와 sandbox를 이어받습니다. 범위를 바꾸려면 `codex exec --sandbox workspace-write resume --last "..."`처럼 `--sandbox`를 `resume` 앞에 놓습니다.
 
 `--last`는 관련 저장 상태가 유지되는 같은 환경을 전제로 합니다. 여러 job이 같은 상태 디렉터리를 공유한다면 명시적인 세션 ID를 사용합니다. `--ephemeral`은 세션 rollout을 디스크에 남기지 않는 실행이며 모든 API·서버 기록의 삭제를 뜻하지 않습니다.
 

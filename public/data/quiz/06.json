@@ -69,7 +69,7 @@
       "config.toml의 active_skill = \"skill-name\"으로 설정합니다."
     ],
     "answer": 1,
-    "explanation": "스킬을 명시적으로 호출하려면 프롬프트에 $skill-name을 입력하거나 /skills 선택기를 사용합니다. 암시적 호출은 description 매칭으로 자동 실행됩니다."
+    "explanation": "스킬을 명시적으로 호출하려면 프롬프트에 $skill-name을 입력하거나 /skills 선택기를 사용합니다. 암시적 호출은 기본으로 스킬의 이름이 작업과 맞을 때 일어날 수 있습니다."
   },
   {
     "id": "q7",
@@ -81,7 +81,7 @@
       "policy.auto_invoke: false"
     ],
     "answer": 1,
-    "explanation": "agents/openai.yaml의 policy.allow_implicit_invocation: false로 설정하면 description 매칭에 의한 암시적 호출을 비활성화합니다. 기본값은 true(암시적 호출 허용)입니다."
+    "explanation": "agents/openai.yaml의 policy.allow_implicit_invocation: false로 설정하면 모델이 스스로 스킬을 고르는 암시적 호출을 비활성화합니다. 기본값은 true(암시적 호출 허용)이며 $skill-name을 이용한 명시적 호출은 계속 사용할 수 있습니다."
   },
   {
     "id": "q8",
@@ -93,7 +93,7 @@
       "assets는 어떤 도구로도 읽을 수 없습니다."
     ],
     "answer": 2,
-    "explanation": "초기 목록에는 이름·설명·경로가 포함됩니다. 모델 컨텍스트 크기를 모르면 8,000자이며 설명 축약·일부 생략이 발생할 수 있습니다."
+    "explanation": "CLI 0.176.0부터 초기 목록에는 기본으로 이름과 위치만 포함됩니다. 모델 컨텍스트 크기를 모르면 8,000자이며, 예산을 넘으면 일부 스킬이 생략될 수 있습니다."
   },
   {
     "id": "q9",
@@ -159,7 +159,7 @@
     "id": "q14",
     "question": "스킬을 점진적으로 공개하면 필요한 내용을 어떤 순서로 읽나요?",
     "options": [
-      "초기 목록에서 이름과 설명 등을 확인하고 선택한 스킬의 본문과 필요한 참고 자료를 읽는다",
+      "초기 목록에서 이름과 위치를 확인하고 선택한 스킬의 본문과 필요한 참고 자료를 읽는다",
       "시작할 때 모든 스킬의 본문과 모든 참고 자료를 읽는다",
       "스킬을 선택해도 이름과 설명만 읽고 SKILL.md 본문은 읽지 않는다",
       "스킬 개수와 관계없이 본문을 항상 같은 분량으로 잘라 읽는다"

@@ -13,22 +13,22 @@ estimated_minutes: 25
 references:
   - title: "Models"
     url: "https://learn.chatgpt.com/docs/models"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Pricing"
     url: "https://learn.chatgpt.com/docs/pricing"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Config basics"
     url: "https://learn.chatgpt.com/docs/config-file/config-basic"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Claude Code project instructions"
     url: "https://code.claude.com/docs/en/memory"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
   - title: "AGENTS.md"
     url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 ## 같은 작업으로 비교한다
@@ -57,6 +57,10 @@ ln -s CLAUDE.md AGENTS.md
 ```
 
 도구 전용 지침이 많으면 각 지침 파일에 필요한 공통 문서를 읽도록 적습니다. `.codex/AGENTS.md`가 루트 작업에서 자동으로 추가 로드된다고 가정하지 않습니다. Codex 지침 탐색은 프로젝트 루트에서 현재 디렉터리까지의 경로를 따릅니다.
+
+## 양방향 가져오기
+
+설정을 옮기는 방향은 하나가 아닙니다. Codex의 `/import`는 Claude Code 설정을, Claude Code의 `/import codex`는 Codex의 지침, MCP 서버, 명령, 하위 에이전트, skill을 가져옵니다. Claude 쪽에서는 `--dry-run`으로 바뀔 내용을 먼저 볼 수 있습니다. 두 방향을 번갈아 실행하면 같은 skill이 중복될 수 있으므로 원본으로 관리할 도구를 하나 정합니다.
 
 ## 병렬 파일 작업
 

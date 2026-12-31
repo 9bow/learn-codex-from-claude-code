@@ -13,10 +13,13 @@ estimated_minutes: 25
 references:
   - title: "Scheduled tasks"
     url: "https://learn.chatgpt.com/docs/automations"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
+  - title: "Claude Code scheduled tasks"
+    url: "https://code.claude.com/docs/en/scheduled-tasks"
+    accessed: "2026-12-31"
   - title: "Remote connections"
     url: "https://learn.chatgpt.com/docs/remote-connections"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -60,6 +63,34 @@ ChatGPT 데스크톱 앱의 예약 작업은 로컬 프로젝트를 프로젝트
   </Fragment>
 </Compare>
 
+## 시각 대신 이벤트로 시작하기
+
+웹과 모바일의 예약 작업은 Gmail, Slack, GitHub 이벤트가 생길 때도 실행할 수 있습니다. 데스크톱 앱, CLI, IDE 확장에서는 지원하지 않습니다. 플랜과 관리자 설정에 따라 보이지 않을 수 있습니다.
+
+| 앱 | 시작 조건 예시 |
+| --- | --- |
+| Gmail | 특정 발신자나 제목의 새 메일 |
+| Slack | 지정한 채널의 새 메시지. 채널에 `@ChatGPT`를 추가해야 함 |
+| GitHub | PR의 리뷰, 댓글, 커밋 갱신, 병합 |
+
+한 작업에 여러 이벤트를 넣을 수 있지만 시간 일정과 섞을 수는 없습니다. 짧은 시간에 생긴 이벤트는 한 번에 처리될 수 있으므로 "이벤트 하나에 실행 한 번"을 전제로 프롬프트를 쓰지 않습니다.
+
+## 무인 실행의 권한
+
+데스크톱 예약 작업은 기본 sandbox 설정으로 실행되며, 조직 정책이 허용하면 `approval_policy = "never"`를 사용합니다. 승인을 기다려 주지 않으므로 범위 밖 작업은 실패합니다. 필요한 접근 범위를 정하고 같은 권한으로 먼저 시험합니다.
+
+채팅 안의 예약 작업은 분 단위 간격으로 반복할 수 있습니다. "매월 첫날 9시"처럼 세밀한 일정은 앱에서 RFC 5545의 반복 규칙(RRULE)으로 입력합니다.
+
+## Claude Code의 예약 기능에서 옮기기
+
+| Claude Code | 실행 위치 | Codex에서 고를 방법 |
+| --- | --- | --- |
+| `/loop` | 열려 있는 세션, 최소 1분 | 채팅 안의 예약 작업 |
+| Desktop 예약 작업 | 내 컴퓨터 | 데스크톱 앱의 로컬 프로젝트 예약 작업 |
+| `/schedule` 클라우드 예약 작업 | Anthropic 클라우드, 최소 1시간 간격 | 웹 예약 작업 |
+
+클라우드 예약 작업이 저장소를 복제해 작업하던 구성이라면 웹 예약 작업이 로컬 폴더를 유지하지 않는다는 점을 먼저 확인합니다.
+
 ## 예약하기 좋은 업무
 
 수동으로 여러 번 성공했고 산출물을 사람이 검토할 수 있는 절차만 예약합니다.
@@ -80,4 +111,5 @@ ChatGPT 데스크톱 앱의 예약 작업은 로컬 프로젝트를 프로젝트
 - 예약 작업은 standalone 또는 기존 채팅의 맥락을 이어 가는 방식으로 만들 수 있습니다.
 - 로컬 프로젝트 예약 작업은 데스크톱 앱과 실행 중인 로컬 환경이 필요하며 worktree를 사용할 수 있습니다.
 - 웹 예약 작업은 연결된 도구와 업로드 자료를 쓸 수 있지만 로컬 폴더를 지속적으로 보관하지 않습니다.
+- 웹과 모바일에서는 Gmail, Slack, GitHub 이벤트로도 작업을 시작할 수 있습니다.
 - 반복 실행 전에는 수동 성공, 최소 권한, 실패 알림, 사람 검토 기준을 마련합니다.

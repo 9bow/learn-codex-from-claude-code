@@ -15,13 +15,13 @@ references:
     accessed: "2026-10-23"
   - title: "Hooks"
     url: "https://learn.chatgpt.com/docs/hooks"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Build skills"
     url: "https://learn.chatgpt.com/docs/build-skills"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "AGENTS.md"
     url: "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 import Quiz from '../../../components/learning/Quiz';
@@ -60,7 +60,7 @@ policy:
 
 현재 hooks는 기본 활성화된 stable 기능입니다. 프로젝트 신뢰와 hook 정의별 신뢰를 확인하지 않으면 설정이 있어도 실행되지 않을 수 있습니다. `/hooks`에서 출처·변경·검토 상태를 확인합니다.
 
-복사한 `$FILE`이나 `Write` matcher가 실제 Codex 이벤트와 같은지 확인합니다. hook 오류·timeout이 항상 실행을 막는다고 가정하지 않습니다.
+`Edit`와 `Write` matcher는 Codex의 파일 편집에도 동작하지만 `$FILE` 변수나 `tool_input.file_path`는 없습니다. 스크립트가 `apply_patch`의 입력을 읽도록 고쳤는지 확인합니다. hook 오류·timeout이 항상 실행을 막는다고 가정하지 않습니다.
 
 ## 경로와 파일 상태를 혼동
 
@@ -70,6 +70,6 @@ Claude Code의 `.claude/skills/`를 Codex로 옮길 때는 프로젝트에 공�
 
 ## 퇴역 모델·명령을 유지
 
-승인 정책에 `on-failure`가 남아 있다면 `on-request`와 `never` 중 어떤 동작이 필요한지 [권한 이전 절차](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)로 확인합니다. 저장된 GPT-5.5·Spark 모델 설정과 `codex mcp-server`, `/personality`, `--full-auto` 예제를 현재 지원 범위로 갱신합니다. API 키 세션과 ChatGPT 로그인에 적용되는 모델 퇴역을 구분합니다.
+승인 정책에 `untrusted`가 남아 있으면 Codex가 시작되지 않을 수 있습니다. `on-failure`가 남아 있다면 `on-request`와 `never` 중 어떤 동작이 필요한지 [권한 이전 절차](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)로 확인합니다. 저장된 GPT-5.5·Spark 모델 설정과 `codex mcp-server`, `/personality`, `--full-auto` 예제를 현재 지원 범위로 갱신합니다. API 키 세션과 ChatGPT 로그인에 적용되는 모델 퇴역을 구분합니다.
 
 <Quiz client:load section="10" />

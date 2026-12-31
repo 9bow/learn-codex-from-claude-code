@@ -5,20 +5,23 @@ sidebar:
   order: 4
 learning_objectives:
   - "Claude Code 에이전트 파일을 Codex TOML 형식으로 변환할 수 있다"
-  - "Codex 빌트인 에이전트 역할과 spawn/wait 도구를 이해할 수 있다"
+  - "Codex의 기본 역할과 부모에게서 물려받는 설정을 설명할 수 있다"
 prerequisites:
   - "Claude Code subagents 사용 경험"
 estimated_minutes: 25
 references:
   - title: "Subagents"
     url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
-    accessed: "2026-12-26"
+    accessed: "2026-12-31"
+  - title: "Claude Code subagents"
+    url: "https://code.claude.com/docs/en/sub-agents"
+    accessed: "2026-12-31"
   - title: "Configuration Reference"
     url: "https://learn.chatgpt.com/docs/config-file/config-reference"
     accessed: "2026-12-26"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 ## 하위 에이전트로 나눌 작업
@@ -58,6 +61,22 @@ Do not edit files.
 | 마크다운 본문 지침 | `developer_instructions` |
 | 모델과 추론 수준 | 실제 계정에서 확인한 `model`과 `model_reasoning_effort` |
 | `tools`로 지정한 도구 범위 | 부모 세션에서 사용 가능한 도구와 권한을 확인하고 역할별 작업 범위를 다시 정함 |
+| `effort` | `model_reasoning_effort` |
+| `skills` | `skills.config`로 사용할 skill 조정 |
+| `permissionMode`, `mcpServers` | 부모 값을 상속하므로 부모 세션에서 설정 |
+| `isolation: worktree` | 부모 세션을 worktree에서 시작하거나 담당 파일을 분리 |
+| `memory`, `hooks`, `maxTurns` | 에이전트 파일에 직접 대응하는 항목을 전제하지 않고 지침·전역 hooks로 다시 설계 |
+
+모델과 추론 수준은 에이전트 파일에 적은 값, 생성할 때 지정한 값, `[agents]`의 기본값, 부모 값의 순서로 적용됩니다. 역할에 필요 없는 기능은 에이전트 파일에서 줄일 수 있습니다.
+
+```toml
+# reviewer.toml에 추가
+[features]
+shell_tool = false
+apps = false
+```
+
+셸을 끄면 테스트도 실행할 수 없으므로 코드를 읽는 데 필요한 도구가 남는지 시험합니다. Claude Code에서도 `/agents` 생성 마법사는 없어졌습니다. 두 도구 모두 파일을 직접 편집하거나 대화로 작성을 요청합니다.
 
 ## 부모 권한을 상속한다
 
