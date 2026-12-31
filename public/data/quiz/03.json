@@ -142,5 +142,17 @@
     ],
     "answer": 0,
     "explanation": "로그인 방식에 따라 비용을 관리하는 곳과 사용할 수 있는 모델 및 연결 기능이 달라집니다. 실제 계정과 조직 정책을 함께 확인합니다."
+  },
+  {
+    "id": "q13",
+    "question": "Claude Code의 sandbox 때문에 WSL2를 쓰던 Windows 사용자가 Codex로 옮길 때 맞는 설명은?",
+    "options": [
+      "네이티브 Windows에서도 Codex sandbox를 쓸 수 있으므로 필요한 도구와 저장소 위치로 환경을 고른다",
+      "Codex도 WSL2에서만 sandbox를 쓸 수 있으므로 기존 환경을 유지해야 한다",
+      "WSL1로 바꾸면 Linux sandbox를 더 가볍게 쓸 수 있다",
+      "네이티브 Windows에서는 danger-full-access로만 실행할 수 있다"
+    ],
+    "answer": 0,
+    "explanation": "Codex는 네이티브 Windows용 sandbox를 제공합니다. Linux 도구가 필요하거나 저장소가 WSL2에 있으면 WSL2를 선택합니다. WSL1은 Codex 0.115부터 지원하지 않습니다."
   }
 ]

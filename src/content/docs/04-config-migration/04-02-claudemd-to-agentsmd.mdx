@@ -193,7 +193,7 @@ Codex의 샌드박스는 파일 시스템과 네트워크 접근 같은 실행 �
 |----|--------------|
 | macOS | Apple Seatbelt 프레임워크 (커널 레벨) |
 | Linux | bwrap + seccomp (현재 기본 구현) |
-| Windows | MXC, 정책·기기 조건에 따른 elevated·unelevated fallback |
+| Windows | 지원 기기에서는 MXC, 그 외에는 `elevated` 또는 `unelevated` ([선택 기준](/learn-codex-from-claude-code/03-install/03-01-cli-install/#windows에서-실행-환경-고르기)) |
 
 :::note[참고]
 이 샌드박스는 `sandbox_mode = "workspace-write"` 설정과 연동되어, 에이전트가 작업 디렉터리 외부를 수정하거나 허가되지 않은 네트워크 접근을 시도할 때 커널이 직접 차단합니다.

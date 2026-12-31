@@ -6,13 +6,26 @@ sidebar:
 learning_objectives:
   - "플랫폼별 공식 설치 경로를 선택할 수 있다"
   - "설치·업데이트 후 CLI 버전과 명령을 확인할 수 있다"
+  - "Windows에서 네이티브 실행과 WSL2 중 알맞은 환경을 고를 수 있다"
 prerequisites:
   - "설치 경로에 맞는 터미널 환경과 권한 (npm 사용 시 지원되는 Node.js 필요)"
 estimated_minutes: 20
 references:
   - title: "Codex CLI"
     url: "https://learn.chatgpt.com/docs/codex/cli"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
+  - title: "Windows sandbox"
+    url: "https://learn.chatgpt.com/docs/windows/windows-sandbox"
+    accessed: "2026-12-31"
+  - title: "WSL"
+    url: "https://learn.chatgpt.com/docs/windows/wsl"
+    accessed: "2026-12-31"
+  - title: "ChatGPT desktop app for Windows"
+    url: "https://learn.chatgpt.com/docs/windows/windows-app"
+    accessed: "2026-12-31"
+  - title: "Claude Code setup"
+    url: "https://code.claude.com/docs/en/setup"
+    accessed: "2026-12-31"
 ---
 
 ## 설치 경로 선택
@@ -54,6 +67,42 @@ powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1
 ```
 
 소스 빌드는 기여·개발 목적일 때 [Codex 저장소](https://github.com/openai/codex)의 현재 빌드 안내를 따릅니다. 저장소 최상위에서 무조건 `cargo build`를 실행하는 과거 예제를 고정하지 않습니다. Claude Code도 현재 여러 설치 방식을 제공하므로 npm 전용 제품으로 비교하지 않습니다.
+
+## Windows에서 실행 환경 고르기
+
+Claude Code는 네이티브 Windows에서 실행되지만 Bash sandbox는 지원하지 않습니다. sandbox가 필요하면 WSL2를 써야 했습니다. Codex는 네이티브 Windows용 sandbox를 제공하므로 이 이유만으로 WSL2를 유지할 필요는 없습니다.
+
+| 환경 | Claude Code sandbox | Codex sandbox |
+| --- | --- | --- |
+| 네이티브 Windows | 지원하지 않음 | Windows sandbox |
+| WSL2 | 지원 | Linux sandbox |
+| WSL1 | 지원하지 않음 | 0.115부터 WSL1 자체를 지원하지 않음 |
+
+저장소와 도구가 이미 WSL2에 있거나 Linux 도구가 필요하면 WSL2 안에 Codex를 설치합니다. 이때 저장소는 `/mnt/c`보다 `~/code` 같은 Linux 홈 아래에 두는 편이 빠르고 권한 문제도 적습니다.
+
+네이티브 Windows의 sandbox 구현은 세 가지입니다.
+
+| 구현 | 특징 |
+| --- | --- |
+| `mxc` | 지원되는 Windows 11 기기의 권장 방식. 관리자 승인 설정이 필요 없음 |
+| `elevated` | MXC를 쓸 수 없을 때 우선하는 이전 방식. 관리자 승인으로 전용 사용자와 방화벽 규칙을 설정 |
+| `unelevated` | 관리자 승인을 받을 수 없을 때의 차선책. 네트워크 격리가 더 약하고 읽기 거부 경로를 지원하지 않음 |
+
+독립 CLI에서 MXC를 우선하고, 쓸 수 없을 때 `elevated`를 사용하려면 사용자 `config.toml`에 다음과 같이 적습니다.
+
+```toml
+[features]
+prefer_mxc = true
+
+[windows]
+sandbox = "elevated"
+```
+
+CLI 0.180.0의 `codex features list`는 `prefer_mxc`를 개발 중인 기능으로 표시하며 기본값은 꺼짐입니다. 팀에 배포하기 전에 대상 기기에서 먼저 시험합니다. `elevated` 설정을 시작할 때는 Windows 전용 명령인 `/setup-default-sandbox`를 사용합니다.
+
+`.env` 같은 파일의 읽기를 막는 [권한 프로필](/learn-codex-from-claude-code/04-config-migration/04-03-permissions-to-approval-sandbox/)을 옮긴다면 `unelevated`로 실행되지 않는지 확인합니다. 설정이 실패하거나 명령이 차단되면 `/status`와 `/debug-config`를 먼저 보고, 회사 기기라면 관리자 정책을 확인합니다. 진단 자료를 보낼 때 `CODEX_HOME/.sandbox-secrets/`의 내용은 포함하지 않습니다.
+
+Windows 앱과 WSL 안의 CLI는 기본 홈 폴더가 다릅니다. 앱은 `%USERPROFILE%\.codex`, WSL의 CLI는 Linux 홈의 `~/.codex`를 사용하므로 설정, 로그인, 대화 이력이 자동으로 공유되지 않습니다.
 
 ## 첫 실행 확인
 
