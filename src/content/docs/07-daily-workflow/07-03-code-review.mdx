@@ -1,27 +1,33 @@
 ---
 title: 코드 리뷰
-description: Codex의 /review 프리셋과 Claude Code의 code-reviewer 서브에이전트 패턴을 비교하고 실제 리뷰 시나리오를 익힙니다.
+description: Codex의 /review와 Claude Code의 /code-review를 비교하고 로컬 변경과 PR을 검토하는 절차를 익힙니다.
 sidebar:
   order: 3
 learning_objectives:
   - "Codex /review 프리셋의 네 가지 모드(branch, uncommitted, commit, custom)를 상황에 맞게 선택할 수 있다"
-  - "Claude Code code-reviewer 서브에이전트와 Codex /review 의 차이를 설명할 수 있다"
+  - "Claude Code의 /code-review와 Codex /review의 범위 지정 방식을 비교할 수 있다"
 prerequisites:
   - "07-01 코드 작성 흐름 챕터 읽기"
 estimated_minutes: 20
 references:
   - title: "Code review"
     url: "https://learn.chatgpt.com/docs/code-review"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Developer commands"
     url: "https://learn.chatgpt.com/docs/developer-commands"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
+  - title: "Claude Code commands"
+    url: "https://code.claude.com/docs/en/commands"
+    accessed: "2026-12-31"
+  - title: "Pricing"
+    url: "https://learn.chatgpt.com/docs/pricing"
+    accessed: "2026-12-31"
   - title: "Subagents"
     url: "https://learn.chatgpt.com/docs/agent-configuration/subagents"
-    accessed: "2026-10-23"
+    accessed: "2026-12-31"
   - title: "Non-interactive mode"
     url: "https://learn.chatgpt.com/docs/non-interactive-mode"
-    accessed: "2026-10-05"
+    accessed: "2026-12-31"
 ---
 
 import Compare from '../../../components/learning/Compare.astro';
@@ -29,25 +35,25 @@ import ConceptCard from '../../../components/learning/ConceptCard.astro';
 
 ## 코드 리뷰 방식의 차이
 
-Claude Code에서 코드 리뷰는 주로 `.claude/agents/code-reviewer.md` 서브에이전트를 정의하고 명시적으로 호출하는 방식이었습니다. 에이전트의 지침을 직접 작성해야 했고, 리뷰 범위도 프롬프트로 지정했습니다.
+두 도구 모두 코드 리뷰 명령을 기본으로 제공합니다. 리뷰 에이전트를 직접 작성해야만 했던 것은 과거의 방식입니다. 지금은 **범위를 지정하는 방법과 결과를 처리하는 방법**이 다릅니다.
 
-Codex는 **`/review` 슬래시 커맨드** 를 빌트인으로 제공합니다. 네 가지 프리셋으로 가장 흔한 리뷰 시나리오를 즉시 실행할 수 있습니다.
+Claude Code의 `/code-review`(별칭 `/review`)는 검토 강도와 대상을 인자로 받습니다. Codex의 `/review`는 메뉴에서 네 가지 범위 중 하나를 고릅니다.
 
 <Compare>
   <Fragment slot="left">
   **Claude Code**
-  - `.claude/agents/code-reviewer.md` 직접 작성
-  - 프롬프트로 custom reviewer 역할 사용 요청
-  - 리뷰 범위를 프롬프트로 지정
-  - 에이전트 지침 유지·관리 필요
+  - `/code-review [강도] [PR 번호·브랜치·경로]`
+  - `--fix`로 발견 사항 수정, `--comment`로 PR에 의견 게시
+  - `/code-review ultra`는 클라우드에서 실행
+  - 보안 점검은 `/security-review`
 
   </Fragment>
   <Fragment slot="right">
   **Codex**
-  - `/review` 슬래시 커맨드 빌트인
-  - branch / uncommitted / commit / custom 프리셋
-  - 선택 후 즉시 실행
-  - 별도 에이전트 파일 불필요
+  - `/review`에서 branch / uncommitted / commit / custom 선택
+  - 작업 트리를 바꾸지 않고 발견 사항만 보고
+  - 스크립트에서는 `codex review` 사용
+  - GitHub PR에서는 `@codex review` 또는 자동 리뷰
 
   </Fragment>
 </Compare>
@@ -72,6 +78,29 @@ TUI에서 `/review` 를 입력하면 프리셋 선택 메뉴가 나타납니다.
 :::tip[팁]
 `/review` 메뉴에서 base 브랜치 대비 검토를 선택하거나 비대화형 `codex review --base main`을 사용할 수 있습니다. base 브랜치 대비 전체 변경 사항을 한 번에 검토할 수 있습니다.
 :::
+
+## 스크립트에서 실행하기
+
+`codex review`는 같은 검토를 비대화형으로 실행합니다.
+
+```bash
+codex review --uncommitted
+codex review --base main
+codex review --commit <SHA> --title "인증 만료 수정"
+codex review "src/auth의 세션 만료 처리만 검토해 줘"
+```
+
+`--uncommitted`, `--base`, `--commit`과 직접 쓴 지침은 한 번에 하나만 사용합니다. `--title`은 `--commit`과 함께 씁니다. 리뷰에만 다른 모델을 쓰려면 `config.toml`에 `review_model`을 지정합니다.
+
+팀의 검토 기준은 `AGENTS.md`에 적어 둡니다.
+
+```markdown
+## Code Review Rules
+- 인증 경로가 바뀌면 만료와 재발급 테스트가 있는지 확인한다.
+- 공개 API의 응답 형식 변경은 호환성 문제로 보고한다.
+```
+
+Claude Code에서 GitHub 앱으로 자동 리뷰를 쓰고 있었다면 `REVIEW.md`의 기준을 위 절로 옮길 후보로 검토합니다. Codex의 GitHub 리뷰는 저장소를 연결하고 자동 리뷰를 켠 뒤 사용합니다. GitHub에서 실행한 리뷰와 로컬 리뷰는 [사용량이 집계되는 항목이 다릅니다](https://learn.chatgpt.com/docs/pricing).
 
 ## 실제 리뷰 시나리오
 
@@ -119,24 +148,16 @@ approvals_reviewer = "auto_review"
 `auto_review` 는 모든 도구 실행을 자동 승인하는 것이 아닙니다. 리뷰어 서브에이전트가 정책에 따라 승인 여부를 결정합니다. 프로덕션 환경에서는 Codex Rules와 함께 사용해 정책을 명확하게 정의하세요.
 :::
 
-<ConceptCard title="Claude Code code-reviewer 패턴과의 비교">
+<ConceptCard title="직접 만든 code-reviewer 에이전트가 있다면">
 
-Claude Code에서는 다음과 같은 에이전트 파일을 직접 작성했습니다.
+기본 명령과 별개로 팀 전용 검토 역할을 다음과 같은 파일로 관리하고 있을 수 있습니다.
 
 ```markdown
-  - title: "Non-interactive mode"
-    url: "https://learn.chatgpt.com/docs/non-interactive-mode"
-    accessed: "2026-10-05"
 ---
 name: code-reviewer
 description: 코드 품질과 보안을 검토합니다
-model: claude-opus-4-6
-tools:
-  - Read
-  - Bash
-  - title: "Non-interactive mode"
-    url: "https://learn.chatgpt.com/docs/non-interactive-mode"
-    accessed: "2026-10-05"
+tools: Read, Grep, Glob, Bash
+model: opus
 ---
 변경된 파일을 읽고 다음을 검토하세요:
 1. 보안 취약점
@@ -144,13 +165,14 @@ tools:
 3. 테스트 누락
 ```
 
-Codex의 `/review`는 별도 역할 파일 없이 사용할 수 있습니다. custom reviewer가 필요하면 TOML 역할 파일을 작성하고 프롬프트에서 해당 역할 사용을 요청합니다. `/subagents`는 이미 생성된 자식 스레드를 전환하는 명령입니다.
+단순한 검토 기준이면 `AGENTS.md`의 `## Code Review Rules`로 옮기는 것으로 충분합니다. 역할 자체가 필요하면 TOML 역할 파일을 작성하고 프롬프트에서 해당 역할 사용을 요청합니다. `/subagents`는 이미 생성된 자식 스레드를 전환하는 명령입니다.
 
 </ConceptCard>
 
 ## 핵심 정리
 
-- Codex **`/review`** 는 별도 에이전트 파일 없이 빌트인으로 제공되는 코드 리뷰 기능입니다
+- Claude Code의 `/code-review`와 Codex의 **`/review`** 는 모두 에이전트 파일 없이 쓰는 기본 기능입니다
+- 팀 공통 검토 기준은 `AGENTS.md`의 `## Code Review Rules`에 둡니다
 - **branch** 프리셋은 PR 제출 전, **uncommitted** 는 커밋 전 즉석 검토에 적합합니다
 - **commit** 프리셋으로 이미 커밋된 내용을 사후 검토할 수 있습니다
 - **custom** 프리셋으로 특정 파일이나 범위를 집중 리뷰할 수 있습니다
