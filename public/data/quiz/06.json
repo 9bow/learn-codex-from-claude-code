@@ -45,7 +45,7 @@
       "name 필드가 디렉토리명보다 우선합니다."
     ],
     "answer": 1,
-    "explanation": "Skill 디렉토리명은 SKILL.md의 name 필드와 정확히 일치해야 하며, lowercase hyphen-case이고 64자 이내여야 합니다. 예: 디렉토리 my-skill/ → name = \"my-skill\""
+    "explanation": "Skill 디렉토리명은 SKILL.md의 name 필드와 정확히 일치해야 하며, lowercase hyphen-case이고 64자 이내여야 합니다. 예: 디렉토리 my-skill/ → name: my-skill"
   },
   {
     "id": "q5",

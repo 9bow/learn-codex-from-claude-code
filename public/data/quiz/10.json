@@ -41,7 +41,7 @@
     "options": [
       "AGENTS.md를 작성하는 것",
       "approval_policy = \"on-request\"를 사용하는 것",
-      "폐기된 on-failure 정책을 그대로 사용하는 것",
+      "폐기 예정인 on-failure 정책을 그대로 사용하는 것",
       "현재 /hooks에서 훅 정의의 신뢰 상태를 확인하는 것"
     ],
     "answer": 2,
